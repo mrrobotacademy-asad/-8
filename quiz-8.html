@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="صفحة مستقلة من كورس مصمم مواقع صغير؛ تعمل عند إرسالها وحدها.">
+  <title>اختبار الحصة 8 | مصمم مواقع صغير</title>
+  <style>
+:root {
+  --ink: #14213d;
+  --muted: #5e6b85;
+  --surface: #ffffff;
+  --canvas: #f4f7fc;
+  --primary: #4f46e5;
+  --primary-dark: #3730a3;
+  --mint: #dff7ef;
+  --gold: #fff4d7;
+  --line: #dce3f0;
+  --danger: #c43b5c;
+  --shadow: 0 12px 30px rgba(26, 43, 82, .09);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}
+a { color: inherit; }
+button, input, select { font: inherit; }
+.topbar {
+  background: #15133b;
+  color: #fff;
+  padding: 12px max(20px, calc((100% - 1180px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand { font-weight: 800; text-decoration: none; font-size: 1.05rem; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.topbar nav a { text-decoration: none; opacity: .82; font-size: .9rem; padding: 3px 7px; }
+.topbar nav a:hover, .topbar nav a.active { opacity: 1; color: #ffd166; }
+.container { width: min(1180px, calc(100% - 36px)); margin: auto; }
+.hero { padding: 55px 0 42px; background: linear-gradient(122deg, #e4e2ff 0%, #effbff 58%, #fff2d0 100%); }
+.hero-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 26px; align-items: center; }
+.eyebrow { color: var(--primary); font-weight: 800; font-size: .93rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.2; margin: 9px 0 15px; }
+h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 13px; line-height: 1.35; }
+h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.lede { font-size: 1.09rem; max-width: 760px; color: #36425b; }
+.hero-card, .card { background: var(--surface); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; box-shadow: var(--shadow); }
+.hero-card { padding: 22px; }
+.stat { border-bottom: 1px solid var(--line); padding: 10px 0; display: flex; justify-content: space-between; gap: 15px; }
+.stat:last-child { border: 0; }
+.stat strong { color: var(--primary); }
+.section { padding: 42px 0; }
+.compact-section { padding: 22px 0 0; }
+.section.alt { background: #edf2fb; }
+.section-title { margin-bottom: 22px; }
+.grid { display: grid; gap: 18px; }
+.grid.cards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card { padding: 20px; }
+.card p { margin: 0; color: var(--muted); }
+.lesson-num { width: 35px; height: 35px; display: grid; place-items: center; color: #fff; background: var(--primary); border-radius: 50%; font-weight: 800; margin-bottom: 11px; }
+.lesson-link { display: block; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+.lesson-link:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(26,43,82,.14); }
+.tag { display: inline-block; background: #e8e7ff; color: var(--primary-dark); border-radius: 99px; padding: 2px 10px; font-size: .82rem; font-weight: 700; }
+.notice { background: var(--gold); border-right: 5px solid #e9a100; padding: 16px 18px; border-radius: 10px; }
+.notice.success { background: var(--mint); border-right-color: #168d69; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.check-list { list-style: none; padding: 0; margin: 0; }
+.check-list li { position: relative; padding: 7px 28px 7px 0; }
+.check-list li::before { content: "✓"; position: absolute; right: 0; color: #168d69; font-weight: 900; }
+.footer { background: #15133b; color: #d8dcff; padding: 28px 0; font-size: .93rem; }
+.course-progress-card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 19px 22px; box-shadow: var(--shadow); }
+.course-progress-card h2 { font-size: 1.3rem; margin: 2px 0 10px; }
+.course-track { display: flex; align-items: center; justify-content: space-between; gap: 7px; position: relative; padding: 8px 2px; }
+.course-track::before { content: ""; position: absolute; right: 5%; left: 5%; height: 4px; background: #e2e8f0; z-index: 0; }
+.course-track span { width: 33px; height: 33px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1; background: #e2e8f0; color: #52617b; font-size: .83rem; font-weight: 800; }
+.course-track span.done { background: var(--primary); color: white; }
+.course-track span.ai-step { background: #0aab82; color: white; line-height: 1.05; font-size: .76rem; }
+.course-track small { font-size: .56rem; }
+
+/* Lesson pages */
+.lesson-hero { padding: 35px 0; background: linear-gradient(125deg, #201c59, #4f46e5); color: #fff; }
+.lesson-hero h1 { font-size: clamp(1.85rem, 4vw, 3rem); margin-bottom: 7px; }
+.lesson-hero p { margin: 0; color: #e1e3ff; }
+.lesson-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+.lesson-meta span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 99px; padding: 4px 12px; font-size: .9rem; }
+.agenda { counter-reset: agenda; padding: 0; margin: 0; list-style: none; }
+.agenda li { padding: 11px 0 11px 46px; border-bottom: 1px solid var(--line); position: relative; }
+.agenda li::before { counter-increment: agenda; content: counter(agenda); position: absolute; left: 0; top: 10px; background: #e8e7ff; color: var(--primary-dark); width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; }
+.code-shell { overflow: hidden; border-radius: 15px; border: 1px solid #272a4a; background: #15172a; box-shadow: var(--shadow); }
+.code-top { background: #262a48; padding: 10px 13px; color: #e4e7ff; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .88rem; }
+.dots { letter-spacing: 3px; color: #ffca6b; }
+pre { margin: 0; padding: 18px; direction: ltr; text-align: left; overflow: auto; color: #f3f6ff; font-family: Consolas, "Courier New", monospace; font-size: .86rem; line-height: 1.65; white-space: pre; }
+.copy-btn, .primary-btn, .reset-btn { border: 0; border-radius: 8px; cursor: pointer; padding: 7px 11px; font-weight: 700; }
+.copy-btn { background: #fff; color: #282749; font-size: .82rem; }
+.primary-btn { background: var(--primary); color: white; padding: 10px 16px; }
+.primary-btn:hover { background: var(--primary-dark); }
+.reset-btn { background: #e7ecf6; color: #263450; }
+.editor-area { display: grid; grid-template-columns: .9fr 1.1fr; gap: 20px; align-items: stretch; }
+.controls { display: grid; gap: 13px; }
+.control { background: #f7f9fe; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.control label { display: block; font-weight: 700; font-size: .93rem; margin-bottom: 6px; }
+.control small { display: block; color: var(--muted); margin-bottom: 8px; }
+.control input, .control select { width: 100%; padding: 8px 10px; border: 1px solid #b9c4d8; border-radius: 7px; background: white; }
+.preview-wrap { background: #dbe5f7; padding: 11px; border-radius: 12px; min-height: 325px; }
+.preview-label { margin: 0 0 7px; font-weight: bold; color: #394b6c; font-size: .86rem; }
+iframe { display: block; width: 100%; height: 290px; border: 0; border-radius: 7px; background: white; }
+.rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.rule { padding: 13px; border-radius: 10px; background: #f7f9fe; border: 1px solid var(--line); }
+.rule b { color: var(--primary-dark); }
+
+/* Quiz */
+.quiz-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+.progress { height: 9px; background: #e6ebf4; border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; background: linear-gradient(90deg, #4f46e5, #0aab82); width: 0; transition: width .25s ease; }
+.question { display: none; margin-top: 21px; }
+.question.active { display: block; }
+.question h3 { font-size: 1.08rem; }
+.answers { display: grid; gap: 9px; margin: 16px 0; }
+.answer { text-align: right; border: 1px solid #cbd5e4; background: white; padding: 11px 13px; border-radius: 9px; cursor: pointer; transition: .15s; }
+.answer:hover { border-color: var(--primary); background: #f4f3ff; }
+.answer.selected { border: 2px solid var(--primary); background: #efefff; }
+.quiz-nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 15px; }
+.quiz-result { display: none; text-align: center; padding: 25px 10px; }
+.quiz-result.show { display: block; }
+.quiz-result strong { display: block; font-size: 2.4rem; color: var(--primary); }
+.certificate-note { color: var(--muted); font-size: .9rem; }
+.muted { color: var(--muted); }
+.soft-tag { background: #edf2f7; color: #475569; }
+.action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+.text-btn { display: inline-block; text-decoration: none; }
+.talk-list { display: grid; gap: 14px; margin-top: 18px; }
+.talk-card { background: white; border-right: 5px solid var(--primary); border-radius: 12px; padding: 16px 18px; box-shadow: 0 5px 15px rgba(26,43,82,.06); }
+.talk-card p { margin: 10px 0 0; color: #34415b; }
+.warning-list { list-style: none; padding: 0; margin: 0; }
+.warning-list li { position: relative; padding: 6px 25px 6px 0; }
+.warning-list li::before { content: "!"; position: absolute; right: 0; top: 7px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--danger); font-size: .75rem; font-weight: bold; }
+.review-box { margin-top: 18px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.review-box summary { cursor: pointer; font-weight: 800; color: var(--primary-dark); }
+.review-box ol { padding-right: 23px; margin: 14px 0 0; }
+.review-box li { margin: 9px 0; padding: 9px 12px; border-radius: 8px; }
+.review-box .is-right { background: #e7f8f1; border-right: 4px solid #168d69; }
+.review-box .is-wrong { background: #fff0f3; border-right: 4px solid var(--danger); }
+
+/* Teacher guide and final project */
+.timeline { display: grid; grid-template-columns: repeat(8, minmax(95px, 1fr)); gap: 7px; overflow-x: auto; padding-bottom: 4px; }
+.timeline a { background: white; text-decoration: none; min-width: 105px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); font-size: .82rem; }
+.timeline b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 5px; border-radius: 50%; background: var(--primary); color: white; }
+.guide-card { background: white; margin-bottom: 22px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 7px 20px rgba(26,43,82,.06); scroll-margin-top: 14px; }
+.guide-title { display: flex; gap: 13px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.guide-title h2 { margin: 4px 0 0; font-size: 1.38rem; }
+.guide-title .primary-btn { margin-right: auto; text-decoration: none; }
+.guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 17px; }
+.guide-grid h3 { margin-top: 0; color: var(--primary-dark); }
+.guide-grid p { color: #3b4964; }
+.prompt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; background: #f4f0ff; padding: 16px; border-radius: 10px; margin-top: 16px; }
+.prompt-grid h3 { grid-column: 1 / -1; }
+.prompt-grid div { background: white; border-radius: 8px; padding: 10px; color: #3d3757; font-size: .92rem; }
+.rubric { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; }
+.rubric div { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 9px; }
+.rubric b { background: var(--primary); color: white; border-radius: 50%; width: 31px; height: 31px; display: grid; place-items: center; }
+
+@media (max-width: 720px) {
+  .topbar { display: block; }
+  .topbar nav { margin-top: 8px; }
+  .hero-grid, .two-col, .editor-area, .guide-grid { grid-template-columns: 1fr; }
+  .hero { padding-top: 34px; }
+  .section { padding: 30px 0; }
+  iframe { height: 265px; }
+  .guide-title { align-items: flex-start; flex-wrap: wrap; }
+  .guide-title .primary-btn { margin-right: 0; }
+  .rubric { grid-template-columns: repeat(2, 1fr); }
+  .course-track { gap: 2px; }
+  .course-track span { width: 27px; height: 27px; font-size: .72rem; }
+}
+
+</style>
+  <script defer>
+/* منصة "مصمم مواقع صغير" — تعمل بدون إنترنت أو أي مكتبات خارجية. */
+const q = (text, answers, correct, kind = "اختيار من متعدد") => ({ text, answers, correct, kind });
+
+const htmlSafe = (value) => String(value)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#039;");
+
+const pageCode = (body, css = "") => `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صفحتي</title>
+  <!-- بيانات أساسية للمتصفح، لا تظهر داخل الصفحة -->
+  <style>
+    /* قواعد CSS: تغيّر الشكل فقط، ولا تغيّر الكلام المكتوب في الصفحة */
+${css.split("\n").map(line => "    " + line).join("\n")}
+  </style>
+</head>
+<body>
+  <!-- هذا هو المحتوى الذي يراه زائر الموقع -->
+${body.split("\n").map(line => "  " + line).join("\n")}
+</body>
+</html>`;
+
+const lessons = [
+  {
+    number: 1,
+    title: "أول صفحة: مرحبًا بالعالم الرقمي",
+    subtitle: "نتعرّف إلى أجزاء صفحة HTML ونغيّر النصوص من خلال بطاقات بسيطة — بلا كتابة كود من الصفر.",
+    focus: "HTML: العناوين، الفقرات، الرموز",
+    objectives: ["فهم أن HTML هو هيكل الصفحة", "تمييز العنوان عن الفقرة", "تعديل كلمات موجودة للحصول على صفحة شخصية"],
+    agenda: ["5 د: افتتاح وعرض مواقع يعرفها الطلاب", "10 د: تشريح الصفحة: head وbody", "15 د: شرح العناوين والفقرات داخل الكود الجاهز", "20 د: تعديل موجّه في المعمل", "10 د: اختبار الحصة"],
+    teacher: ["اعرض المعاينة أولًا، ثم ارجع للكود واسأل: أين ترى نفس النص؟", "لا تطلب من الطالب كتابة وسم جديد؛ يكفي أن يغيّر الكلمات المحاطة في المثال.", "استخدم تشبيه: HTML هو عظام الجسم، وCSS هو الملابس والألوان."],
+    controls: [
+      { key: "name", label: "اسم صاحب الصفحة", hint: "غيّر الاسم فقط؛ لا تكتب أي علامات أو أكواد.", type: "text", value: "سارة" },
+      { key: "title", label: "العنوان الكبير", hint: "جرّب عنوانًا آخر من اختيارك.", type: "text", value: "مرحبًا بكم في عالمي" },
+      { key: "message", label: "رسالة قصيرة", hint: "اكتب جملة تعريفية بسيطة.", type: "text", value: "أنا أتعلم تصميم المواقع خطوة بخطوة." }
+    ],
+    build: d => pageCode(`<main>
+  <p class="name">أنا ${htmlSafe(d.name)}</p>
+  <h1>${htmlSafe(d.title)} ✨</h1>
+  <p>${htmlSafe(d.message)}</p>
+  <p>هذه أول صفحة HTML لي.</p>
+</main>`, `body { background: #f4f0ff; font-family: Tahoma, Arial; text-align: center; padding: 50px 20px; }
+main { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 20px; }
+h1 { color: #5b3cc4; }
+.name { color: #8b5cf6; font-weight: bold; }`),
+    quiz: [
+      q("ما اللغة التي تبني هيكل صفحة الويب؟", ["HTML", "CSS", "صورة PNG", "الفأرة"], 0),
+      q("أين نضع ما يراه زائر الصفحة؟", ["داخل body", "داخل title فقط", "خارج الصفحة", "داخل الصورة"], 0),
+      q("أي وسم يمثل عنوانًا كبيرًا؟", ["h1", "p", "img", "br"], 0),
+      q("أي وسم يمثل فقرة نصية؟", ["p", "h1", "body", "html"], 0),
+      q("ما أفضل تعديل للطالب في هذه الحصة؟", ["تغيير النص الموجود", "حذف كل الكود", "كتابة مشروع من الصفر", "إغلاق الصفحة"], 0),
+      q("أي جزء يحتوي معلومات لا تظهر عادة داخل الصفحة؟", ["head", "h1", "p", "main"], 0),
+      q("ما وظيفة وسم title؟", ["اسم الصفحة في تبويب المتصفح", "لون الصفحة", "إضافة صورة", "تكبير الخط"], 0),
+      q("عند تغيير نص داخل h1، ماذا يتغير؟", ["العنوان الكبير", "حجم الشاشة", "اتصال الإنترنت", "لوحة المفاتيح"], 0),
+      q("أي عبارة صحيحة عن HTML؟", ["ينظم محتوى الصفحة", "هو برنامج رسم", "هو متصفح", "هو كلمة مرور"], 0),
+      q("لماذا نستخدم المعاينة؟", ["لنرى نتيجة التعديل", "لنحذف الملف", "لإخفاء النص", "لإيقاف الموقع"], 0),
+      q("ما المقصود بوسم؟", ["تعليمة بين علامتي < و >", "صورة كبيرة", "اسم طالب", "متصفح جديد"], 0),
+      q("أي مما يلي يمكن تغييره دون كتابة كود جديد؟", ["اسم في نص موجود", "اسم لغة HTML", "زر الإنترنت", "حجم الحاسوب"], 0),
+      q("ما ترتيب الصفحة الصحيح بشكل مبسط؟", ["html ثم head وbody", "body ثم الإنترنت", "الصورة ثم CSS فقط", "h1 ثم الحاسوب"], 0),
+      q("إذا كان النص بين <p> و </p> فهو غالبًا…", ["فقرة", "صورة", "رابط", "جدول"], 0),
+      q("ما هدف الحصة الأولى؟", ["فهم الصفحة وتعديل محتواها", "حفظ كل الأكواد", "نشر موقع حقيقي", "تعلم الذكاء الاصطناعي"], 0)
+    ]
+  },
+  {
+    number: 2,
+    title: "صور وروابط: صفحة عن هوايتي",
+    subtitle: "نضيف صورة ورابطًا إلى بطاقة هواية جاهزة، ونتعلم كيف يقود الرابط الزائر إلى مكان آخر.",
+    focus: "HTML: الصور والروابط",
+    objectives: ["تمييز img وa", "فهم دور src وhref وalt", "اختيار عنوان ووصف وصورة مناسبة دون لمس الهيكل"],
+    agenda: ["5 د: مراجعة سريعة للحصة الأولى", "12 د: ما الصورة؟ وما الرابط؟", "13 د: شرح src وhref وalt على المثال", "20 د: تعديل بطاقة الهواية", "10 د: اختبار الحصة"],
+    teacher: ["اشرح أن src هو عنوان الصورة، وhref هو عنوان المكان الذي ننتقل إليه.", "لأن الطالب لا يكتب كودًا، اجعله يختار رابطًا وصورة من القوائم ثم شاهد النتيجة.", "اذكر أن alt وصف مهم لمن لا يستطيع رؤية الصورة."],
+    controls: [
+      { key: "hobby", label: "اسم الهواية", hint: "اكتب اسم هواية، مثل القراءة أو التصوير.", type: "text", value: "التصوير" },
+      { key: "description", label: "وصف قصير", hint: "صف ما تحبه في هذه الهواية.", type: "text", value: "أحب التقاط تفاصيل جميلة من حولي." },
+      { key: "image", label: "اختر صورة البطاقة", hint: "هذه صورة جاهزة؛ نتعلم هنا تغيير قيمة موجودة فقط.", type: "select", value: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUiPgogIDx0aXRsZT7Ysdiz2YUg2YPYp9mF2YrYsdinINmE2YTYqtiv2LHZitioPC90aXRsZT4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB4Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzMxMmU4MSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4OTFiMiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNjMwIiBjeT0iMTEwIiByPSI0NCIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iLjkiLz4KICA8cGF0aCBkPSJNMCAzNjAgMTUwIDI1MGwxMTAgNzUgMTQ1LTE2MCAxNTAgMTk1IDEwNS0xMDAgMTQwIDEwMHY5MEgweiIgZmlsbD0iIzE2NGU2MyIgb3BhY2l0eT0iLjciLz4KICA8cmVjdCB4PSIyMzAiIHk9IjE1MCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIxOTAiIHJ4PSIyOCIgZmlsbD0iI2ZmZiIvPgogIDxwYXRoIGQ9Ik0zMTAgMTUwbDI4LTM4aDEyNWwyOCAzOCIgZmlsbD0iI2ZmZiIvPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjI0NSIgcj0iNzAiIGZpbGw9IiMxZTI5M2IiLz4KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyNDUiIHI9IjQzIiBmaWxsPSIjMzhiZGY4Ii8+CiAgPGNpcmNsZSBjeD0iNDAwIiBjeT0iMjQ1IiByPSIyMyIgZmlsbD0iIzBmMTcyYSIvPgo8L3N2Zz4K", options: [["كاميرا", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUiPgogIDx0aXRsZT7Ysdiz2YUg2YPYp9mF2YrYsdinINmE2YTYqtiv2LHZitioPC90aXRsZT4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB4Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzMxMmU4MSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4OTFiMiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNjMwIiBjeT0iMTEwIiByPSI0NCIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iLjkiLz4KICA8cGF0aCBkPSJNMCAzNjAgMTUwIDI1MGwxMTAgNzUgMTQ1LTE2MCAxNTAgMTk1IDEwNS0xMDAgMTQwIDEwMHY5MEgweiIgZmlsbD0iIzE2NGU2MyIgb3BhY2l0eT0iLjciLz4KICA8cmVjdCB4PSIyMzAiIHk9IjE1MCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIxOTAiIHJ4PSIyOCIgZmlsbD0iI2ZmZiIvPgogIDxwYXRoIGQ9Ik0zMTAgMTUwbDI4LTM4aDEyNWwyOCAzOCIgZmlsbD0iI2ZmZiIvPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjI0NSIgcj0iNzAiIGZpbGw9IiMxZTI5M2IiLz4KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyNDUiIHI9IjQzIiBmaWxsPSIjMzhiZGY4Ii8+CiAgPGNpcmNsZSBjeD0iNDAwIiBjeT0iMjQ1IiByPSIyMyIgZmlsbD0iIzBmMTcyYSIvPgo8L3N2Zz4K"], ["كتب", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUiPgogIDx0aXRsZT7Ysdiz2YUg2YPYqtioINmE2YTYqtiv2LHZitioPC90aXRsZT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0iI2ZlZjNjNyIvPgogIDxjaXJjbGUgY3g9IjEzMCIgY3k9Ijg1IiByPSI2MCIgZmlsbD0iI2ZkZTY4YSIvPgogIDxyZWN0IHg9IjEzNSIgeT0iMzAwIiB3aWR0aD0iNTMwIiBoZWlnaHQ9IjM0IiByeD0iMTAiIGZpbGw9IiM3ODM1MGYiLz4KICA8cmVjdCB4PSIyMDUiIHk9IjExNSIgd2lkdGg9Ijk0IiBoZWlnaHQ9IjE4NSIgcng9IjgiIGZpbGw9IiNkYzI2MjYiLz48cmVjdCB4PSIzMTUiIHk9IjkwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIxMCIgcng9IjgiIGZpbGw9IiMyNTYzZWIiLz48cmVjdCB4PSI0MzEiIHk9IjEzMCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjE3MCIgcng9IjgiIGZpbGw9IiMxNmEzNGEiLz48cmVjdCB4PSI1MzciIHk9IjEwNSIgd2lkdGg9IjcwIiBoZWlnaHQ9IjE5NSIgcng9IjgiIGZpbGw9IiM5MzMzZWEiLz4KICA8ZyBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuODUiPjxyZWN0IHg9IjIyNSIgeT0iMTQyIiB3aWR0aD0iNTQiIGhlaWdodD0iOCIgcng9IjQiLz48cmVjdCB4PSIyMjUiIHk9IjE2MiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjgiIHJ4PSI0Ii8+PHJlY3QgeD0iMzM3IiB5PSIxMjAiIHdpZHRoPSI1NSIgaGVpZ2h0PSI4IiByeD0iNCIvPjxyZWN0IHg9IjQ1MiIgeT0iMTU1IiB3aWR0aD0iNDYiIGhlaWdodD0iOCIgcng9IjQiLz48L2c+Cjwvc3ZnPgo="], ["رسم", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUiPgogIDx0aXRsZT7Ysdiz2YUg2KPZhNmI2KfZhiDZhNmE2KrYr9ix2YrYqDwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9IiNmZGYyZjgiLz4KICA8cGF0aCBkPSJNMzMwIDgwYy0xNDUgMC0yMzAgOTUtMjMwIDE5MCAwIDg1IDU3IDEzNSAxMjUgMTM1aDU1YzI0IDAgMzUtMjYgMjItNDUtMTItMTggMy00NCAyNS00NCAxNiAwIDI1IDEwIDQ1IDEwIDEwMiAwIDE4OC04OCAxODgtMTc3IDAtNDAtMjAtNjktNTAtNjl6IiBmaWxsPSIjZjhjN2RjIiBzdHJva2U9IiNiZTE4NWQiIHN0cm9rZS13aWR0aD0iMTIiLz4KICA8Zz48Y2lyY2xlIGN4PSIyMzgiIGN5PSIxODMiIHI9IjI0IiBmaWxsPSIjZWY0NDQ0Ii8+PGNpcmNsZSBjeD0iMzMwIiBjeT0iMTQyIiByPSIyNCIgZmlsbD0iI2Y1OWUwYiIvPjxjaXJjbGUgY3g9IjQxOSIgY3k9IjE4MCIgcj0iMjQiIGZpbGw9IiMyMmM1NWUiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIyNzAiIHI9IjI0IiBmaWxsPSIjM2I4MmY2Ii8+PGNpcmNsZSBjeD0iMzMyIiBjeT0iMjU1IiByPSIyNCIgZmlsbD0iIzhiNWNmNiIvPjwvZz4KICA8cGF0aCBkPSJNNTcwIDM5MCA2OTIgMTA0bDM0IDE0LTEyMiAyODZ6IiBmaWxsPSIjOTI0MDBlIi8+PHBhdGggZD0iTTY5MSAxMDVsMjItNTQgMTMgNjR6IiBmaWxsPSIjZmVmM2M3IiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iNSIvPgo8L3N2Zz4K"]] },
+      { key: "link", label: "وجهة زر الرابط", hint: "اختر موقعًا مناسبًا — الزر يظل جزءًا جاهزًا من الصفحة.", type: "select", value: "https://www.wikipedia.org/", options: [["ويكيبيديا", "https://www.wikipedia.org/"], ["يوتيوب", "https://www.youtube.com/"], ["جوجل", "https://www.google.com/"]] }
+    ],
+    build: d => pageCode(`<article class="card">
+  <img src="${d.image}" alt="صورة تعبّر عن ${htmlSafe(d.hobby)}">
+  <div class="content">
+    <h1>هوايتي: ${htmlSafe(d.hobby)}</h1>
+    <p>${htmlSafe(d.description)}</p>
+    <a href="${d.link}" target="_blank">اكتشف المزيد</a>
+  </div>
+</article>`, `body { margin: 0; padding: 35px 15px; background: #eef7ff; font-family: Tahoma, Arial; }
+.card { max-width: 500px; margin: auto; overflow: hidden; background: white; border-radius: 18px; box-shadow: 0 8px 24px #b8c9d8; }
+img { width: 100%; height: 145px; object-fit: cover; }
+.content { padding: 18px; }
+h1 { margin-top: 0; color: #075985; }
+a { display: inline-block; background: #0284c7; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none; }`),
+    quiz: [
+      q("ما الوسم المستخدم لإظهار صورة؟", ["img", "a", "p", "h1"], 0),
+      q("ما الخاصية التي تحدد مكان الصورة؟", ["src", "href", "alt", "class"], 0),
+      q("ما الوسم الذي يصنع رابطًا؟", ["a", "img", "body", "style"], 0),
+      q("ما الخاصية التي تحدد وجهة الرابط؟", ["href", "src", "alt", "width"], 0),
+      q("لماذا نكتب alt للصورة؟", ["لوصفها عند عدم ظهورها أو لقارئ الشاشة", "لتغيير لونها", "لإيقافها", "لجعلها رابطًا"], 0),
+      q("في بطاقة الهواية، أي تعديل يغيّر النص الظاهر؟", ["اسم الهواية", "src فقط", "علامة النهاية", "اسم الملف"], 0),
+      q("ما نتيجة الضغط على رابط؟", ["الانتقال إلى وجهة href", "تغيير شكل h1", "حذف الصورة", "تصغير المتصفح"], 0),
+      q("أي خيار مناسب لصورة في صفحة عن القراءة؟", ["صورة كتب", "صورة كلمة مرور", "ملف صوتي", "مجلد فارغ"], 0),
+      q("هل يمكن للصورة أن تحتوي وصفًا بديلًا؟", ["نعم، في alt", "لا أبدًا", "في h1 فقط", "في CSS فقط"], 0),
+      q("لماذا نختار صورة مناسبة للمحتوى؟", ["لتوضح فكرة الصفحة", "لتزيد عدد الأكواد", "لتخفي العنوان", "لأنها تمنع الروابط"], 0),
+      q("عند تغيير href في الكود الجاهز، ما الذي تغير؟", ["مكان انتقال الرابط", "حجم الصورة", "اسم الطالب", "لغة المتصفح"], 0),
+      q("أي عبارة تصف img بشكل صحيح؟", ["تعرض صورة في الصفحة", "تكتب فقرة", "ترسم جدولًا", "تختار لونًا"], 0),
+      q("ما المقصود بـ target=\"_blank\" في المثال؟", ["فتح الرابط في تبويب جديد", "إخفاء الرابط", "تكبير الصورة", "حذف النص"], 0),
+      q("أي شيء لا نحتاج أن نكتبه من الصفر هنا؟", ["هيكل بطاقة الصورة والرابط", "اسم هواية", "وصف قصير", "اختيار من قائمة"], 0),
+      q("ما الهدف من الحصة الثانية؟", ["ربط المحتوى بالصور والروابط", "إنشاء قاعدة بيانات", "تعلم JavaScript", "نشر تطبيق"], 0)
+    ]
+  },
+  {
+    number: 3,
+    title: "تنظيم المعلومات: قوائم وجداول",
+    subtitle: "نرتّب برنامج رحلة خيالية باستخدام قائمة وجدول جاهزين، ثم نغيّر بياناتهما فقط.",
+    focus: "HTML: ul / li والجداول",
+    objectives: ["فهم فائدة القائمة", "التفريق بين table وtr وtd", "تعديل بيانات منظمة بدل كتابة البنية"],
+    agenda: ["5 د: لعبة تصنيف: قائمة أم جدول؟", "12 د: شرح عناصر القائمة", "13 د: شرح صفوف وأعمدة الجدول", "20 د: تخصيص برنامج الرحلة", "10 د: اختبار الحصة"],
+    teacher: ["استخدم مثال جدول الحصص: الصف هو يوم أو حدث، والعمود نوع المعلومة.", "لا تشرح كل الوسوم دفعة واحدة؛ ركّز على الجدول الظاهر ثم طابقه مع الكود.", "اطلب من الطلاب تغيير المحتوى فقط عبر بطاقات التعديل."],
+    controls: [
+      { key: "city", label: "اسم المدينة", hint: "ضع مدينة أحلامك.", type: "text", value: "الإسكندرية" },
+      { key: "item1", label: "النشاط الأول", hint: "عدّل عنصرًا موجودًا في القائمة.", type: "text", value: "زيارة المكتبة" },
+      { key: "item2", label: "النشاط الثاني", hint: "عدّل العنصر الثاني.", type: "text", value: "التقاط صور للبحر" },
+      { key: "time", label: "وقت النشاط الرئيسي", hint: "مثال: 4:00 مساءً.", type: "text", value: "4:00 مساءً" }
+    ],
+    build: d => pageCode(`<main>
+  <h1>رحلتي إلى ${htmlSafe(d.city)}</h1>
+  <h2>أشياء سأفعلها</h2>
+  <ul>
+    <li>${htmlSafe(d.item1)}</li>
+    <li>${htmlSafe(d.item2)}</li>
+    <li>تذوق وجبة محلية</li>
+  </ul>
+  <h2>برنامج اليوم</h2>
+  <table>
+    <tr><th>الوقت</th><th>النشاط</th></tr>
+    <tr><td>${htmlSafe(d.time)}</td><td>${htmlSafe(d.item1)}</td></tr>
+    <tr><td>7:00 مساءً</td><td>${htmlSafe(d.item2)}</td></tr>
+  </table>
+</main>`, `body { background: #fff8e9; font-family: Tahoma, Arial; padding: 22px; }
+main { max-width: 600px; margin: auto; background: white; padding: 22px; border-radius: 14px; }
+h1, h2 { color: #9a3412; }
+li { margin: 6px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #f2b776; padding: 9px; text-align: right; }
+th { background: #ffedd5; }`),
+    quiz: [
+      q("ما الوسم الذي يبدأ قائمة غير مرتبة؟", ["ul", "table", "tr", "h2"], 0),
+      q("ما الوسم الذي يمثل عنصرًا داخل قائمة؟", ["li", "td", "a", "img"], 0),
+      q("متى يكون الجدول خيارًا جيدًا؟", ["لعرض بيانات في صفوف وأعمدة", "لكتابة عنوان كبير", "لوضع صورة", "لتغيير لون الخلفية"], 0),
+      q("ما الوسم الذي يبدأ جدولًا؟", ["table", "ul", "main", "p"], 0),
+      q("ما معنى tr؟", ["صف في الجدول", "صورة", "رابط", "عنوان الصفحة"], 0),
+      q("ما معنى td؟", ["خلية بيانات في الجدول", "عنوان كبير", "لون", "قائمة"], 0),
+      q("ما معنى th؟", ["خلية عنوان في الجدول", "صورة مصغرة", "رابط جديد", "فقرة"], 0),
+      q("في مثال الرحلة، أين نضع نشاطًا جديدًا موجودًا؟", ["داخل نص li أو td الموجود", "خارج html", "داخل العنوان فقط", "داخل المتصفح"], 0),
+      q("أي عنصر مناسب لقائمة: زيارة المكتبة؟", ["li", "tr", "img", "a"], 0),
+      q("ما فائدة العناوين فوق القائمة والجدول؟", ["توضيح كل جزء للزائر", "إخفاء البيانات", "حذف الصف", "منع التعديل"], 0),
+      q("كم عمودًا في رأس جدول مثال الرحلة؟", ["عمودان", "عمود واحد", "ثلاثة أعمدة", "لا يوجد"], 0),
+      q("ما التعديل المناسب دون كتابة بنية جديدة؟", ["استبدال اسم المدينة", "اختراع وسم جديد", "إزالة كل الوسوم", "كتابة برنامج كامل"], 0),
+      q("أي خيار يجعل البيانات أسهل قراءة؟", ["تنظيمها في جدول", "كتابة كل شيء في سطر طويل", "حذف العناوين", "إخفاء القائمة"], 0),
+      q("هل القائمة والجدول يعرضان المعلومات نفسها بالطريقة نفسها؟", ["لا، لكل منهما استخدام مناسب", "نعم دائمًا", "لا تظهر أي منهما", "يعتمدان على CSS فقط"], 0),
+      q("ما هدف الحصة الثالثة؟", ["تنظيم المحتوى بقوائم وجداول", "تعلم فيديوهات", "برمجة لعبة", "إنشاء حساب"], 0)
+    ]
+  },
+  {
+    number: 4,
+    title: "أول لمسة تصميم: الألوان والخطوط",
+    subtitle: "نبدأ CSS ونرى كيف يمكن لنفس HTML أن يصبح بتصميم مختلف تمامًا من خلال قيم جاهزة للتغيير.",
+    focus: "CSS: اللون، الخط، الخلفية، الحواف",
+    objectives: ["فهم أن CSS يغيّر المظهر", "معرفة selector وproperty وvalue بشكل مبسط", "اختيار ألوان وخطوط متناسقة"],
+    agenda: ["5 د: مقارنة صفحتين لهما نفس المحتوى", "12 د: ما دور CSS؟", "13 د: شرح اللون والخلفية والحواف", "20 د: تصميم بطاقة مقهى", "10 د: اختبار الحصة"],
+    teacher: ["أكّد أن CSS لا يغيّر الكلام أو ترتيب المحتوى، بل مظهره.", "عرّف القاعدة هكذا: نختار العنصر، ثم نحدد خاصية وقيمتها. لا تطلب حفظ الصياغة.", "ناقش لماذا لا نستخدم ألوانًا كثيرة في صفحة واحدة."],
+    controls: [
+      { key: "shop", label: "اسم المقهى", hint: "بدّل الاسم فقط.", type: "text", value: "قهوة وكتاب" },
+      { key: "offer", label: "عرض اليوم", hint: "اكتب جملة قصيرة للعرض.", type: "text", value: "مشروب دافئ مع كتاب مفضل" },
+      { key: "primary", label: "اللون الرئيسي", hint: "هذا يغيّر قيمة color وbackground الجاهزة.", type: "select", value: "#7c2d12", options: [["بني قهوة", "#7c2d12"], ["أزرق هادئ", "#1d4ed8"], ["أخضر", "#047857"], ["بنفسجي", "#6d28d9"]] },
+      { key: "bg", label: "لون الخلفية", hint: "اختر خلفية مريحة للقراءة.", type: "select", value: "#fff7ed", options: [["كريمي", "#fff7ed"], ["أزرق فاتح", "#eff6ff"], ["أخضر فاتح", "#ecfdf5"], ["بنفسجي فاتح", "#f5f3ff"]] }
+    ],
+    build: d => pageCode(`<section class="menu-card">
+  <p class="mini">مقهى صغير</p>
+  <h1>${htmlSafe(d.shop)}</h1>
+  <p>${htmlSafe(d.offer)}</p>
+  <button>اطلب الآن</button>
+</section>`, `body { background: ${d.bg}; font-family: Tahoma, Arial; padding: 48px 18px; text-align: center; }
+.menu-card { background: white; max-width: 480px; margin: auto; padding: 30px; border-radius: 20px; border: 4px solid ${d.primary}; }
+.mini { color: ${d.primary}; font-weight: bold; }
+h1 { color: ${d.primary}; font-size: 32px; }
+button { background: ${d.primary}; color: white; border: 0; padding: 10px 18px; border-radius: 8px; font: inherit; }`),
+    quiz: [
+      q("ما دور CSS؟", ["تغيير مظهر الصفحة", "كتابة محتوى الفقرات", "حفظ الصور", "فتح الإنترنت"], 0),
+      q("ما الذي يغير لون النص غالبًا؟", ["color", "href", "src", "alt"], 0),
+      q("ما الذي يغير لون خلفية الصفحة؟", ["background", "title", "img", "table"], 0),
+      q("في قاعدة CSS، ما اسم الجزء الذي نختاره مثل h1؟", ["المحدد selector", "الصورة", "الفقرة", "الملف"], 0),
+      q("في color: blue، ما blue؟", ["القيمة value", "المحدد", "وسم HTML", "رابط"], 0),
+      q("في color: blue، ما color؟", ["خاصية property", "عنوان الصفحة", "صورة", "قائمة"], 0),
+      q("هل يغير CSS نص عنوان h1 نفسه؟", ["لا، يغير مظهره غالبًا", "نعم دائمًا", "يضيف رابطًا", "يحذف الصفحة"], 0),
+      q("ما الخاصية المستخدمة للحواف الدائرية؟", ["border-radius", "font-size", "href", "src"], 0),
+      q("ما الخاصية التي تضيف مسافة داخل البطاقة؟", ["padding", "alt", "target", "title"], 0),
+      q("لماذا نختار ألوانًا متناسقة؟", ["لراحة العين ووضوح التصميم", "لتعطيل الموقع", "لإخفاء النص", "لمنع الصور"], 0),
+      q("أي تعديل آمن للطالب في معمل الحصة؟", ["اختيار لون من القائمة", "تغيير كل هيكل HTML", "حذف style", "كتابة CSS من الصفر"], 0),
+      q("ما الذي يجعل زر (اطلب الآن) واضحًا؟", ["لون خلفية مناسب ولون نص متباين", "لا نص داخله", "إخفاؤه", "وضعه خارج الصفحة"], 0),
+      q("ما وظيفة font-family؟", ["اختيار شكل الخط", "اختيار الصورة", "إضافة جدول", "عمل رابط"], 0),
+      q("أين توضع قواعد CSS في مثالنا؟", ["داخل style", "داخل img", "داخل href", "داخل li"], 0),
+      q("ما هدف الحصة الرابعة؟", ["تطبيق CSS لتجميل صفحة جاهزة", "تعلم قواعد البيانات", "كتابة لعبة", "رفع ملف"], 0)
+    ]
+  },
+  {
+    number: 5,
+    title: "الذكاء الاصطناعي كمساعد تصميم",
+    subtitle: "نتعلم كيف نطلب من الذكاء الاصطناعي اقتراح صفحة، ثم نفهم ونعدّل الناتج بأمان — لا نسخ أعمى ولا نشر لمعلومات شخصية.",
+    focus: "AI + HTML/CSS: الطلب الجيد والمراجعة",
+    objectives: ["كتابة طلب واضح للذكاء الاصطناعي", "تمييز دور الطالب: يفهم ويعدّل ويتحقق", "تطبيق قواعد الخصوصية وحقوق المحتوى"],
+    agenda: ["7 د: ما الذي يجيده AI وما الذي لا يضمنه؟", "13 د: بناء طلب جيد من 4 أجزاء", "10 د: قراءة كود مولّد وربطه بالمعاينة", "20 د: تعديل آمن لصفحة ملف شخصي", "10 د: اختبار الحصة"],
+    teacher: ["استخدم حسابًا وإعدادات مناسبة لسياسة المؤسسة؛ لا تطلب من الطلاب مشاركة بريدهم أو صورهم أو أي بيانات شخصية.", "القاعدة: AI يقترح، والطالب يفهم ويتحقق ويقرر. لا ننشر الناتج قبل مراجعته.", "اطلب من الجميع استعمال وصف خيالي للشخصية بدل بيانات حقيقية."],
+    aiRules: ["اكتب الهدف والجمهور ونوع الصفحة والألوان المطلوبة.", "لا تدخل اسمًا كاملًا أو هاتفًا أو عنوانًا أو كلمة مرور أو صورة شخصية.", "اطلب شرحًا مبسطًا لكل جزء، ثم قارن الرد بالمعاينة.", "عدّل قيمة موجودة فقط، واذكر أن الناتج يحتاج مراجعة."],
+    controls: [
+      { key: "name", label: "اسم شخصية خيالية", hint: "استعمل اسمًا مستعارًا، وليس اسمك الكامل.", type: "text", value: "نور" },
+      { key: "role", label: "اهتمام الشخصية", hint: "مثال: مصممة ملصقات أو محبة للعلوم.", type: "text", value: "محبة للعلوم والتصميم" },
+      { key: "theme", label: "نمط الألوان", hint: "اختر النمط الذي طلبته من المساعد.", type: "select", value: "#7c3aed", options: [["بنفسجي", "#7c3aed"], ["أزرق", "#2563eb"], ["وردي", "#db2777"], ["أخضر", "#059669"]] }
+    ],
+    prompt: "صمّم صفحة HTML وCSS بسيطة باللغة العربية لشخصية خيالية اسمها نور، تحتوي على عنوان وفقرة وزر. اجعل الألوان بنفسجية، واشرح لي وظيفة كل جزء. لا تضع أي معلومات شخصية أو روابط خارجية.",
+    build: d => pageCode(`<main class="profile">
+  <div class="avatar">✦</div>
+  <h1>مرحبًا، أنا ${htmlSafe(d.name)}</h1>
+  <p>${htmlSafe(d.role)}</p>
+  <button>شاهد مشاريعي الخيالية</button>
+</main>`, `body { background: #f7f5ff; font-family: Tahoma, Arial; text-align: center; padding: 45px 20px; }
+.profile { max-width: 500px; margin: auto; padding: 30px; background: white; border-radius: 22px; box-shadow: 0 10px 28px #ddd6fe; }
+.avatar { width: 70px; height: 70px; margin: auto; display: grid; place-items: center; border-radius: 50%; background: ${d.theme}; color: white; font-size: 31px; }
+h1 { color: ${d.theme}; }
+button { background: ${d.theme}; color: white; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; }`),
+    quiz: [
+      q("ما أفضل دور للذكاء الاصطناعي في هذه الحصة؟", ["مساعد يقترح ثم نراجعه", "بديل عن فهم الطالب", "مكان لنشر كلمة المرور", "أداة للنسخ دون قراءة"], 0),
+      q("ما العنصر الأول في الطلب الجيد؟", ["تحديد هدف الصفحة", "إرسال بيانات خاصة", "نسخ كود مجهول", "طلب أي شيء بلا وصف"], 0),
+      q("أي معلومة يجب ألا نضعها في الطلب؟", ["كلمة المرور", "لون مفضل", "نوع الصفحة", "جمهور خيالي"], 0),
+      q("بعد أن يعطي AI كودًا، ماذا نفعل؟", ["نقرأه ونقارنه بالمعاينة", "ننشره فورًا", "نحذفه دون نظر", "نشارك بياناتنا"], 0),
+      q("لماذا نستخدم شخصية خيالية؟", ["لحماية الخصوصية", "لإخفاء HTML", "لإلغاء CSS", "لزيادة سرعة الإنترنت"], 0),
+      q("أي طلب أوضح؟", ["صفحة عربية بسيطة لهواية خيالية، ألوان زرقاء، واشرح الكود", "اصنع موقعًا", "اكتب أي كود", "أرسل لي بياناتك"], 0),
+      q("هل كل كود يولده AI صحيح ومناسب دائمًا؟", ["لا، يحتاج تحققًا ومراجعة", "نعم دائمًا", "لا يمكن عرضه", "لا يحتاج معاينة"], 0),
+      q("ما الذي يعدل الطالب هنا؟", ["نصوصًا وألوانًا جاهزة", "كل الأكواد من الصفر", "إعدادات حسابه", "بيانات شخص آخر"], 0),
+      q("ما فائدة طلب شرح كل جزء؟", ["يساعدنا على الفهم والمراجعة", "يمنع ظهور الصفحة", "يغير المتصفح", "يجعل العنوان صورة"], 0),
+      q("أي عبارة لا تصلح في طلب للـ AI؟", ["هذا رقم هاتفي…", "اجعل الخط واضحًا", "ضع عنوانًا رئيسيًا", "اشرح زر الصفحة"], 0),
+      q("قبل نشر صفحة مولدة، ما اللازم؟", ["مراجعة المحتوى والروابط وحقوق الصور", "نشرها مباشرة", "إضافة معلومات خاصة", "إزالة كل النصوص"], 0),
+      q("ما وظيفة مثال الطلب في الحصة؟", ["نموذج نعدّل تفاصيله بوضوح", "كلمة مرور", "صورة ثابتة", "اختبار سرعة"], 0),
+      q("ما الذي لا ينبغي نسخُه بلا فهم؟", ["أي كود مولّد", "عنوانك الخيالي", "لون تختاره", "نتيجة المعاينة"], 0),
+      q("كيف نجعل طلب التصميم مناسبًا للطلاب؟", ["نحدد أنه بسيط وآمن وخيالي", "نطلب بيانات حقيقية", "نطلب صفحة معقدة بلا شرح", "نتجاهل الخصوصية"], 0),
+      q("ما هدف الحصة الخامسة؟", ["استخدام AI بمسؤولية لفهم وتعديل تصميم", "الاعتماد على AI فقط", "جمع معلومات زملاء", "تعلم JavaScript"], 0)
+    ]
+  },
+  {
+    number: 6,
+    title: "ترتيب جميل: البطاقات وFlexbox",
+    subtitle: "نرتّب بطاقات متجر خيالي في صف أو عمود باستخدام CSS جاهز، ونلاحظ كيف يتغير التخطيط على شاشة أصغر.",
+    focus: "CSS: flexbox والاستجابة للشاشات",
+    objectives: ["فهم فكرة الصف والعمود في flexbox", "ملاحظة أهمية المسافات", "تجربة تصميم يستجيب للشاشة"],
+    agenda: ["5 د: لماذا يبدو موقع الهاتف مختلفًا؟", "12 د: شرح صندوق flex والعناصر داخله", "13 د: شرح gap وflex-wrap", "20 د: ترتيب منتجات المتجر", "10 د: اختبار الحصة"],
+    teacher: ["اطلب من الطلاب تصغير نافذة المعاينة وملاحظة تغيّر البطاقات.", "اشرح flexbox كتوزيع مقاعد في صف، وflex-wrap كالسماح بانتقال مقعد للسطر التالي.", "لا تفتح موضوع grid الآن؛ حافظ على فكرة واحدة."],
+    controls: [
+      { key: "store", label: "اسم المتجر الخيالي", hint: "غيّر اسمًا فقط.", type: "text", value: "متجر البدايات" },
+      { key: "item1", label: "المنتج الأول", hint: "اسم قصير وواضح.", type: "text", value: "دفتر أفكار" },
+      { key: "item2", label: "المنتج الثاني", hint: "اسم قصير وواضح.", type: "text", value: "قلم ملوّن" },
+      { key: "direction", label: "ترتيب البطاقات", hint: "اختر صفًا أو عمودًا، دون تغيير كود flex.", type: "select", value: "row", options: [["بجوار بعض (صف)", "row"], ["فوق بعض (عمود)", "column"]] }
+    ],
+    build: d => pageCode(`<main>
+  <h1>${htmlSafe(d.store)}</h1>
+  <section class="products">
+    <article><span>📒</span><h2>${htmlSafe(d.item1)}</h2><p>لأفكارك الجديدة</p></article>
+    <article><span>🖍️</span><h2>${htmlSafe(d.item2)}</h2><p>ألوان لكل مشروع</p></article>
+    <article><span>🎒</span><h2>حقيبة صغيرة</h2><p>لترتيب أغراضك</p></article>
+  </section>
+</main>`, `body { background: #f1f5f9; font-family: Tahoma, Arial; padding: 22px; text-align: center; }
+main { max-width: 720px; margin: auto; }
+h1 { color: #0f766e; }
+.products { display: flex; flex-direction: ${d.direction}; flex-wrap: wrap; gap: 14px; justify-content: center; }
+article { flex: 1 1 155px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 12px #cbd5e1; }
+span { font-size: 35px; }
+h2 { margin: 7px 0; color: #115e59; }
+p { margin: 0; color: #475569; }
+@media (max-width: 430px) { article { flex-basis: 100%; } }`),
+    quiz: [
+      q("ما الخاصية التي تبدأ ترتيب flex؟", ["display: flex", "color: flex", "href: flex", "img: flex"], 0),
+      q("ما قيمة flex-direction لترتيب العناصر بجوار بعض؟", ["row", "column", "blue", "center"], 0),
+      q("ما قيمة flex-direction لترتيب العناصر فوق بعض؟", ["column", "row", "wrap", "gap"], 0),
+      q("ما فائدة gap؟", ["إضافة مسافة بين العناصر", "تغيير لون الخط", "وضع صورة", "عمل رابط"], 0),
+      q("ما فائدة flex-wrap: wrap؟", ["يسمح للعناصر بالانتقال لسطر جديد", "يحذف العناصر", "يغير العنوان", "يمنع الخلفية"], 0),
+      q("ما معنى تصميم متجاوب؟", ["يبدو مناسبًا على مقاسات شاشات مختلفة", "لا يحتوي ألوانًا", "يعمل دون HTML", "يمنع التعديل"], 0),
+      q("لماذا نجرّب تصغير المعاينة؟", ["لنرى سلوك الصفحة على شاشة أصغر", "لحذف البطاقات", "لتغيير الرابط", "لإيقاف CSS"], 0),
+      q("ما الذي يمثل العناصر في مثال المتجر؟", ["بطاقات المنتجات", "أزرار المتصفح", "ملفات الحاسوب", "سطر العنوان"], 0),
+      q("هل يمكن أن يكون flexbox داخل قسم products؟", ["نعم", "لا أبدًا", "في الصورة فقط", "في title فقط"], 0),
+      q("أي تعديل يجرّب مفهوم الحصة دون كتابة كود؟", ["اختيار صف أو عمود", "اختراع خاصية CSS", "مسح صفحة HTML", "كتابة برنامج"], 0),
+      q("ماذا يفعل justify-content: center في المثال؟", ["يوسط العناصر في الاتجاه الرئيسي", "يكبر الخط", "يغير الرابط", "يضيف صورة"], 0),
+      q("ما فائدة media query في المثال؟", ["تغيير تنسيق عند شاشة صغيرة", "كتابة فقرة", "إضافة رابط", "اختيار اسم"], 0),
+      q("ما الجزء الذي يحدد مظهر كل بطاقة؟", ["article في CSS", "href", "alt", "title"], 0),
+      q("ما الهدف من البطاقات؟", ["عرض منتجات متشابهة بوضوح", "إخفاء النصوص", "استبدال HTML", "منع الضغط"], 0),
+      q("ما هدف الحصة السادسة؟", ["ترتيب العناصر بمرونة واستجابة", "تعلم كلمات مرور", "بناء خادم", "رسم فيديو"], 0)
+    ]
+  },
+  {
+    number: 7,
+    title: "واجهة كاملة: شريط وتنبيه ونموذج",
+    subtitle: "نجمع أجزاء HTML وCSS في واجهة حدث مدرسي خيالي، ونشرح كيف تساعد المسافات والتباين على وضوح الصفحة.",
+    focus: "واجهة المستخدم: navbar، أزرار، نموذج",
+    objectives: ["تمييز أجزاء الواجهة الشائعة", "فهم أن النموذج يجمع معلومات", "تصميم واضح ويمكن قراءته"],
+    agenda: ["5 د: استكشاف واجهة حدث", "12 د: الشريط والعنوان والدعوة للفعل", "13 د: شرح عناصر النموذج", "20 د: تخصيص حدث خيالي", "10 د: اختبار الحصة"],
+    teacher: ["وضّح أن النموذج في هذه الحصة شكلي فقط؛ لا يرسل بيانات ولا نجمع بيانات شخصية.", "ناقش زر الدعوة للفعل: يجب أن يقول بوضوح ما سيحدث عند الضغط.", "اربط كل جزء بوظيفته: شريط تنقل، بطل الصفحة، بطاقة تسجيل."],
+    controls: [
+      { key: "event", label: "اسم الحدث الخيالي", hint: "مثال: يوم الابتكار.", type: "text", value: "يوم الابتكار الصغير" },
+      { key: "date", label: "موعد الحدث", hint: "يمكن أن يكون موعدًا خياليًا.", type: "text", value: "الخميس، 4 مساءً" },
+      { key: "button", label: "نص الزر", hint: "اجعله فعلًا واضحًا.", type: "text", value: "سجّل اهتمامك" },
+      { key: "accent", label: "لون الواجهة", hint: "اختر لونًا واحدًا بارزًا.", type: "select", value: "#e11d48", options: [["وردي", "#e11d48"], ["أزرق", "#2563eb"], ["برتقالي", "#ea580c"], ["أخضر", "#059669"]] }
+    ],
+    build: d => pageCode(`<header><strong>مدرستنا</strong><span>الرئيسية | الأنشطة | تواصل</span></header>
+<main>
+  <section class="hero">
+    <p>فعالية خيالية للطلاب</p>
+    <h1>${htmlSafe(d.event)}</h1>
+    <p>${htmlSafe(d.date)}</p>
+    <button>${htmlSafe(d.button)}</button>
+  </section>
+  <section class="form-card">
+    <h2>بطاقة اهتمام</h2>
+    <label>اسم مستعار</label>
+    <input placeholder="اكتب لقبًا خياليًا">
+    <button>إرسال تجريبي</button>
+  </section>
+</main>`, `body { margin: 0; background: #f8fafc; font-family: Tahoma, Arial; color: #172554; }
+header { background: ${d.accent}; color: white; padding: 13px 7%; display: flex; justify-content: space-between; }
+main { max-width: 750px; margin: auto; padding: 22px; }
+.hero { background: white; padding: 31px; text-align: center; border-radius: 16px; }
+h1 { color: ${d.accent}; margin: 7px 0; }
+button { background: ${d.accent}; color: white; border: 0; border-radius: 7px; padding: 10px 14px; font: inherit; }
+.form-card { max-width: 400px; margin: 18px auto; background: #eaf0ff; padding: 20px; border-radius: 12px; }
+label, input { display: block; width: 100%; margin-bottom: 8px; }
+input { padding: 8px; border: 1px solid #b8c4da; border-radius: 6px; }`),
+    quiz: [
+      q("ما وظيفة شريط التنقل؟", ["يساعد الزائر على معرفة أقسام الموقع", "يغير كلمة المرور", "يخزن الصور", "يرسم جدولًا"], 0),
+      q("ما المقصود بزر دعوة للفعل؟", ["زر يخبر الزائر بما يمكنه فعله", "زر إغلاق المتصفح", "صورة كبيرة", "اسم ملف"], 0),
+      q("أي نص أوضح لزر؟", ["سجّل اهتمامك", "اضغط", "هنا", "زر"], 0),
+      q("ما وظيفة input في النموذج؟", ["إدخال معلومة", "عرض صورة", "إنشاء عنوان", "تغيير الخلفية"], 0),
+      q("لماذا نستخدم اسمًا مستعارًا في نموذج التدريب؟", ["لعدم جمع بيانات شخصية", "لتكبير العنوان", "لتغيير CSS", "لإنشاء رابط"], 0),
+      q("هل نموذج الحصة يرسل معلومات إلى جهة ما؟", ["لا، هو تجريبي وشكلي", "نعم دائمًا", "يرسل كلمة المرور", "يفتح ملفًا"], 0),
+      q("أين نضع اسم الحدث بشكل بارز؟", ["في h1", "في alt", "في href", "في src"], 0),
+      q("ما فائدة label بجوار input؟", ["يوضح المطلوب في حقل الإدخال", "يغير اللون", "يخفي الزر", "يفتح رابطًا"], 0),
+      q("لماذا نستخدم لونًا بارزًا واحدًا للزر؟", ["لجذب الانتباه دون فوضى", "لمنع النص", "لحذف النموذج", "لإلغاء الواجهة"], 0),
+      q("ما العنصر الذي يضم المقدمة الرئيسية للفعالية في المثال؟", ["section.hero", "input", "header فقط", "title"], 0),
+      q("ما معنى واجهة مستخدم؟", ["الأجزاء التي يراها ويستخدمها الزائر", "سيرفر سري", "ملف كلمة مرور", "لغة برمجة"], 0),
+      q("أي تعديل لا يطلب كتابة كود؟", ["تغيير اسم الحدث ونص الزر", "إضافة نظام دفع", "بناء خادم", "كتابة نموذج من الصفر"], 0),
+      q("ما الذي يجعل النموذج مريحًا؟", ["عنوان واضح ومسافات وحقل مفهوم", "حقول بلا وصف", "ألوان كثيرة جدًا", "نص غير مقروء"], 0),
+      q("ما العنصر المناسب لعنوان فرعي مثل بطاقة اهتمام؟", ["h2", "img", "a", "tr"], 0),
+      q("ما هدف الحصة السابعة؟", ["تجميع أجزاء واجهة واضحة في صفحة", "نشر بيانات الطلاب", "تعلم SQL", "عمل تطبيق هاتف"], 0)
+    ]
+  },
+  {
+    number: 8,
+    title: "مشروع التخرج: صفحة هبوط خيالية",
+    subtitle: "نراجع المفاهيم ونخصص صفحة هبوط متكاملة. الطالب يختار المحتوى والألوان، ثم يشرح ما غيّره أمام المجموعة.",
+    focus: "مشروع HTML + CSS ومراجعة",
+    objectives: ["تجميع HTML وCSS في مشروع واحد", "اتخاذ اختيارات تصميم واعية", "شرح التعديلات ومراجعة العمل"],
+    agenda: ["5 د: اختيار فكرة مشروع خيالية", "10 د: قراءة خريطة الصفحة", "25 د: تخصيص المشروع ببطاقات التعديل", "10 د: معرض مصغر وملاحظات الأقران", "10 د: اختبار ختامي"],
+    teacher: ["اطلب من كل طالب اختيار فكرة خيالية آمنة: نادٍ للقراءة أو كوكب للعلوم أو معرض فن.", "التقييم ليس على كتابة كود؛ قيّمه على فهمه للجزء الذي عدله، وضوح النص، وتناسق الألوان.", "في المعرض المصغر، اسأل كل طالب: ما النص الذي عدلته؟ ما اللون الذي اخترته؟ ولماذا؟"],
+    controls: [
+      { key: "project", label: "اسم المشروع الخيالي", hint: "ضع اسمًا قصيرًا ومميزًا.", type: "text", value: "نادي النجوم للعلوم" },
+      { key: "slogan", label: "الجملة التعريفية", hint: "اجعلها واضحة ومشجعة.", type: "text", value: "مكان صغير للأفكار الكبيرة." },
+      { key: "benefit", label: "أول ميزة", hint: "مثال: تجارب ممتعة كل أسبوع.", type: "text", value: "تجارب ممتعة كل أسبوع" },
+      { key: "color", label: "لون الهوية", hint: "اختر لونًا يناسب الفكرة.", type: "select", value: "#4338ca", options: [["نيلي", "#4338ca"], ["فيروزي", "#0f766e"], ["برتقالي", "#c2410c"], ["وردي", "#be185d"]] }
+    ],
+    build: d => pageCode(`<header><strong>${htmlSafe(d.project)}</strong><a href="#features">المميزات</a></header>
+<main>
+  <section class="intro">
+    <p class="tag">فكرة خيالية</p>
+    <h1>${htmlSafe(d.project)}</h1>
+    <p>${htmlSafe(d.slogan)}</p>
+    <button>ابدأ الاستكشاف</button>
+  </section>
+  <section id="features" class="features">
+    <article><b>✦</b><h2>${htmlSafe(d.benefit)}</h2><p>نتعلم ونشارك أفكارنا.</p></article>
+    <article><b>☀</b><h2>مجتمع لطيف</h2><p>مساحة مشجعة للجميع.</p></article>
+    <article><b>⌁</b><h2>مشاريع بسيطة</h2><p>نحوّل الأفكار لصفحات جميلة.</p></article>
+  </section>
+</main>
+<footer>مشروع ختامي لمصمم المواقع الصغير</footer>`, `body { margin: 0; background: #f8fafc; color: #1e293b; font-family: Tahoma, Arial; }
+header { padding: 14px 8%; display: flex; justify-content: space-between; background: white; }
+header strong, header a { color: ${d.color}; text-decoration: none; }
+main { max-width: 900px; margin: auto; padding: 25px; }
+.intro { padding: 45px 18px; text-align: center; border-radius: 20px; background: ${d.color}; color: white; }
+.intro h1 { margin: 6px; font-size: 34px; }
+.tag { margin: 0; font-weight: bold; }
+button { background: white; color: ${d.color}; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: bold; }
+.features { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+article { flex: 1 1 180px; background: white; padding: 18px; border-radius: 12px; }
+article b { color: ${d.color}; font-size: 24px; }
+footer { text-align: center; background: #e2e8f0; padding: 13px; }
+@media (max-width: 450px) { .intro { padding: 30px 15px; } }`),
+    quiz: [
+      q("ما أفضل فكرة للمشروع الختامي؟", ["نادي قراءة خيالي", "صفحة بكلمة مرور حقيقية", "جمع أرقام هواتف", "نسخ موقع دون فهم"], 0),
+      q("ما الذي يجمعه مشروع الحصة الأخيرة؟", ["HTML وCSS التي تعلمناها", "قاعدة بيانات فقط", "JavaScript فقط", "ملفات سرية"], 0),
+      q("ما وظيفة صفحة الهبوط؟", ["تعريف الزائر بفكرة ودعوته لخطوة واضحة", "تخزين كلمة المرور", "إخفاء المحتوى", "عمل جدول حصص فقط"], 0),
+      q("أين يظهر اسم المشروع بشكل رئيسي؟", ["في h1", "في alt فقط", "في src", "في input"], 0),
+      q("ما فائدة قسم المميزات؟", ["توضيح ما يقدمه المشروع", "إخفاء الفكرة", "وضع كلمات المرور", "تغيير المتصفح"], 0),
+      q("ما وظيفة footer؟", ["جزء ختامي في أسفل الصفحة", "صورة", "رابط خارجي فقط", "عنوان كبير"], 0),
+      q("ما أحد معايير تقييم المشروع؟", ["قدرة الطالب على شرح ما عدّله", "عدد الأكواد التي حفظها", "نشر بياناته", "سرعة الكتابة"], 0),
+      q("ما الذي يجب أن يكون واضحًا في زر المشروع؟", ["الفعل الذي سيقوم به الزائر", "لون سطح المكتب", "اسم المعلم", "عنوان الملف"], 0),
+      q("لماذا نختار لون هوية واحدًا؟", ["لإعطاء الصفحة شكلًا متناسقًا", "لإخفاء كل العناصر", "لمنع النصوص", "لإنشاء صورة"], 0),
+      q("إذا عدّل الطالب النص فقط، هل ينجز جزءًا من المشروع؟", ["نعم، لأنه يخصص المحتوى بفهم", "لا إلا إذا كتب كودًا جديدًا", "فقط إذا حذف CSS", "فقط إذا نشره"], 0),
+      q("ما فائدة معرض المشاريع المصغر؟", ["تدريب الطالب على شرح اختياراته", "جمع حسابات الطلاب", "تغيير الإنترنت", "نسخ الملفات"], 0),
+      q("ما التعديل المناسب للطالب؟", ["اختيار الاسم والشعار واللون من الحقول", "بناء نظام تسجيل حقيقي", "إضافة بيانات حساسة", "تغيير كل البنية"], 0),
+      q("أي جزء مناسب لمحتوى متكرر؟", ["بطاقات المميزات", "وسم title فقط", "كلمة المرور", "إعداد المتصفح"], 0),
+      q("ما الذي نراجعه قبل عرض الصفحة؟", ["وضوح النص وتناسق اللون وصحة المعاينة", "اسم حساب الطالب", "كلمة مرور المعلم", "سرعة الشبكة فقط"], 0),
+      q("ما معنى نجاح الكورس هنا؟", ["يفهم الطالب ويعدل صفحة جاهزة بثقة", "يكتب تطبيقًا ضخمًا من الصفر", "يحفظ كل الوسوم", "ينشر معلوماته"], 0)
+    ]
+  }
+];
+
+/* هذا الجزء خاص بخطة المدرّس وسكربت الكلام الجاهز في شاشة العرض. */
+const lessonExtras = {
+  1: {
+    whatToWrite: "هكتب قدامكم قالب صفحة HTML كامل: html ثم head ثم body، وداخل body عنوان h1 وفقرتين p. هكتب النصوص وأنا بشرح؛ إنتوا مش مطلوب منكم تحفظوا أو تكتبوا الوسوم.",
+    studentEdits: "هطلب منكم تغيّروا الاسم، العنوان الكبير، والجملة التعريفية الموجودة بالفعل فقط.",
+    mistakes: ["تغيير علامة < أو > بالخطأ", "وضع الكلام خارج زوج الوسم", "تعديل كلمة في الكود غير المقصودة بدل النص الظاهر"],
+    questions: ["فين النص اللي ظهر كبير في المعاينة؟", "لو غيّرنا الكلام داخل p، إيه اللي هيتغير؟", "هل HTML مسؤول عن الكلام ولا لون الخلفية؟"],
+    activity: "لعبة اكتشف الجزء: أعرض المعاينة وأشير لعنوان أو فقرة، وكل فريق يحدد السطر الذي أنتجها في الكود.",
+    practice: ["بدّل اسم صاحب الصفحة باسم مستعار.", "غيّر العنوان الكبير إلى عنوان عن هوايتك.", "غيّر الرسالة القصيرة إلى جملة من اختيارك.", "احذف الفقرة الأخيرة الموجودة ثم شاهد ما اختفى.", "أعدها مرة أخرى ثم اشرح لصديقك وظيفة p."],
+    codeNotes: ["html هو الغلاف لكل الصفحة.", "head فيه معلومات للمتصفح مثل العنوان واللغة.", "body فيه كل شيء ظاهر للزائر.", "h1 عنوان رئيسي، وp فقرة نصية."],
+    talk: [
+      ["افتتاح — 5 د", "النهارده هنبدأ أول خطوة في تصميم المواقع. قبل ما نشوف أي كود، بصوا على الصفحة اللي قدامكم: فيها اسم وعنوان وكلام بسيط. أي موقع على الإنترنت بيتبني من أجزاء شبه دي. إحنا مش هنكتب من الصفر؛ أنا هبني الصفحة قدامكم، وإنتوا هتجربوا تغيّروا أجزاء موجودة ونشوف النتيجة فورًا."],
+      ["شرح الفكرة — 10 د", "بصوا معايا: HTML دي اللغة اللي بترتب محتوى الصفحة. اعتبروها الهيكل أو العضم. كلمة h1 معناها عنوان كبير، وكلمة p معناها فقرة. المهم مش نحفظ أسماء كثيرة؛ المهم نعرف كل جزء بيظهر فين في النتيجة."],
+      ["أثناء كتابة القالب — 15 د", "دلوقتي هكتب القالب كامل قدامكم. ركزوا إن الكلام اللي بين بداية الوسم ونهايته هو اللي بيظهر. لما أكتب عنوان بين h1 و h1، هتلاقوه ظهر كبير. ولما أكتب كلام بين p و p، هتلاقوه فقرة. أنا بكتب، وإنتوا تابعوا العلاقة بين السطر والمعاينة."],
+      ["التعديل الموجّه — 20 د", "دلوقتي دوركم. مش عايز أي حد يكتب كود جديد. غيّروا الاسم الموجود في البطاقة، وبعدها غيروا العنوان الكبير. بصوا للمعاينة: إيه اللي اتغير؟ هل حجم العنوان اتغير ولا الكلام بس؟ جرّبوا تغيروا الرسالة كمان."],
+      ["إغلاق — 10 د", "قبل الاختبار، قولولي: مين مسؤول عن العنوان؟ ومين مسؤول عن الفقرة؟ لو شفتوا حاجة كبيرة في الصفحة، هتدوروا غالبًا على h1. دلوقتي حلوا الاختبار، ولو سؤال وقفكم ارجعوا للمعاينة الأول." ]
+    ]
+  },
+  2: {
+    whatToWrite: "هكتب بطاقة هواية كاملة فيها img للصورة وa للرابط، وبعدها هشرح src كمكان الصورة وhref كوجهة الزر وalt كوصف للصورة.",
+    studentEdits: "هتغيروا اسم الهواية والوصف، وتختاروا صورة ورابطًا جاهزَين من القوائم.",
+    mistakes: ["الخلط بين src وhref", "اختيار صورة لا تناسب عنوان البطاقة", "نسيان أن alt وصف للصورة وليس اسم ملف"],
+    questions: ["لو غيّرنا src، إيه اللي هيتغير؟", "لو ضغطنا الزر، المتصفح يروح فين؟", "ليه بنكتب وصفًا للصورة؟"],
+    activity: "قبل إظهار الكود، وزع بطاقات كلمات: صورة، رابط، وصف بديل؛ وكل فريق يتوقع اسم الجزء المسؤول عنها.",
+    practice: ["غيّر اسم الهواية ووصفها.", "بدّل الصورة من القائمة لصورة كتب أو رسم.", "اختر وجهة جديدة للزر.", "امسح جملة الوصف مؤقتًا ولاحظ البطاقة.", "أعد الوصف واكتب alt مناسبًا في كودك مع المدرس."],
+    codeNotes: ["img يعرض صورة.", "src يحدد مكان الصورة.", "alt يصف الصورة إذا لم تظهر.", "a يصنع رابطًا، وhref يحدد وجهته."],
+    talk: [
+      ["افتتاح — 5 د", "فاكرين عنوان h1 وفقرة p؟ النهارده هنخلي الصفحة أغنى: هنضيف صورة وزر يقود الزائر لمكان تاني. بصوا على البطاقة؛ تفتكروا أي جزء مسؤول عن الصورة وأي جزء مسؤول عن الزر؟"],
+      ["الصورة — 12 د", "الوسم اسمه img. الصورة لها عنوان أو مكان بنسميه src. لما أبدّل المكان، الصورة اللي شايفينها بتتبدل. كمان عندنا alt: ده وصف مكتوب، مهم لو الصورة ما ظهرتش أو حد بيستخدم قارئ شاشة."],
+      ["الرابط — 13 د", "الزر هنا معمول بوسم اسمه a. كلمة href معناها الوجهة. أنا مش هغير شكل الزر دلوقتي؛ ده دور CSS بعدين. المهم إن الزائر لما يضغط، يروح للمكان اللي مكتوب في href."],
+      ["التعديل الموجّه — 20 د", "اختاروا هواية، وبعدها بدّلوا الصورة من القائمة. مفيش كتابة كود جديد: كل اللي هتعملوه إنكم تغيروا قيمة موجودة أو تختاروا بديلًا. بعد كل تغيير اسألوا نفسكم: إيه اللي اتغير في المعاينة وإيه اللي فضِل ثابت؟"],
+      ["إغلاق — 10 د", "لو عايز أغيّر مكان الرابط هدور على href. ولو عايز أغيّر الصورة هدور على src. حلوا الاختبار، وخدوا بالكم من السؤال اللي بيسألكم عن alt لأنه مهم جدًا." ]
+    ]
+  },
+  3: {
+    whatToWrite: "هكتب صفحة رحلة خيالية فيها قائمة ul وعناصر li، ثم جدول table فيه صفوف tr وخلايا th وtd.",
+    studentEdits: "هتغيروا المدينة، نشاطين داخل القائمة، ووقت النشاط الموجود في الجدول.",
+    mistakes: ["الخلط بين li وعنصر جدول", "تعديل عنوان العمود بدل البيانات", "نسيان الفرق بين قائمة أحداث وجدول مواعيد"],
+    questions: ["إمتى نستخدم قائمة؟", "إمتى الجدول أوضح؟", "الصف في الجدول اسمه إيه؟"],
+    activity: "اكتب خمس معلومات على الشاشة، والطلاب يصوتون: هل نعرضها كقائمة أم جدول؟ ولماذا؟",
+    practice: ["غيّر اسم المدينة.", "بدّل نشاطين في القائمة.", "بدّل وقت النشاط الأول.", "احذف عنصرًا من القائمة ثم أعده.", "جرّب أن تجعل النشاطين في الجدول مختلفين ثم صحح الترتيب."],
+    codeNotes: ["ul هي قائمة غير مرتبة.", "li عنصر واحد داخل القائمة.", "table هو الجدول كله.", "tr صف، th عنوان عمود، وtd خلية بيانات."],
+    talk: [
+      ["افتتاح — 5 د", "النهارده مش هنضيف شكل جديد، هنرتب المعلومات. عندي برنامج رحلة: في حاجات هعملها، وفي مواعيد. هل ينفع أكتب كل ده في سطر واحد؟ ينفع، بس مش هيبقى واضح. عشان كده عندنا قوائم وجداول."],
+      ["القوائم — 12 د", "بصوا على العناصر اللي تحت بعض. ده نوعه قائمة. كل سطر فيها اسمه li، وكل المجموعة محاطة بـ ul. أنا هكتبها قدامكم، وإنتوا هتشوفوا إن كل عنصر موجود في سطر مستقل."],
+      ["الجداول — 13 د", "الجدول مناسب لما عندنا نوعين من المعلومات مرتبطين: وقت ونشاط. الصف اسمه tr، والخانة العادية td، والعنوان th. مش مطلوب تحفظوا الحروف؛ المطلوب تعرفوا مين بيظهر كصف ومين بيظهر كعنوان."],
+      ["التعديل الموجّه — 20 د", "اختاروا مدينة خيالية أو حقيقية، وبعدها عدّلوا نشاطين وموعد. خليكوا مركزين: لما أغير النشاط في القائمة، هل اتغير نفس النشاط في الجدول؟ نقدر نلاحظ الفرق ونتأكد إن البيانات متناسقة."],
+      ["إغلاق — 10 د", "قاعدة سريعة: عناصر متشابهة من غير أعمدة؟ قائمة. بيانات في وقت أو سعر أو نوع؟ جدول. حلوا اختبار الحصة وبعدها جهزوا نفسكم لأن الحصة الجاية هنغيّر شكل الصفحة بـ CSS." ]
+    ]
+  },
+  4: {
+    whatToWrite: "هكتب بطاقة مقهى فيها نفس عناصر HTML البسيطة، ثم أضيف style وقواعد CSS للون والخلفية والحواف والمسافات.",
+    studentEdits: "هتغيروا اسم المقهى والعرض، وتختاروا اللون الرئيسي ولون الخلفية من بدائل جاهزة.",
+    mistakes: ["الاعتقاد أن CSS يغيّر النص نفسه", "استخدام ألوان كثيرة لا تتناسق", "الخلط بين لون النص color ولون الخلفية background"],
+    questions: ["إيه اللي بيغير لون الكلام؟", "إيه اللي بيغير خلفية الصفحة؟", "ليه المسافة داخل البطاقة مهمة؟"],
+    activity: "اعرض نسختين من نفس الصفحة بألوان مختلفة، واطلب من كل مجموعة اختيار النسخة الأوضح وشرح السبب.",
+    practice: ["غيّر اسم المقهى وعرض اليوم.", "بدّل اللون الرئيسي وراقب العنوان والزر.", "بدّل الخلفية فقط.", "جرّب لونين ثم اختر الأكثر وضوحًا.", "غيّر قيمة padding الموجودة مع المدرس ولاحظ مساحة البطاقة."],
+    codeNotes: ["style يحتوي قواعد CSS.", "color يلوّن النص.", "background يلوّن الخلفية.", "border-radius يجعل الزوايا دائرية، وpadding يضيف مساحة داخلية."],
+    talk: [
+      ["افتتاح — 5 د", "بصوا على النسختين: نفس الكلام تقريبًا، لكن واحدة شكلها أشيك وأوضح. الفرق مش في HTML؛ الفرق في CSS. HTML بيقول إيه الموجود، وCSS بيقول شكله يبقى عامل إزاي."],
+      ["شرح القاعدة — 12 د", "بصوا للسطر اللي فيه h1 وبعده color. h1 هو العنصر اللي عايزين نأثر عليه، وcolor هي الخاصية، والقيمة هي اللون. مش محتاجين تكتبوا القاعدة؛ أنا هكتبها وأشرحها، وإنتوا هتجربوا تغيّروا قيمة اللون من الاختيارات."],
+      ["تفكيك التصميم — 13 د", "background بيغير الخلفية، padding بيعمل مساحة مريحة جوه البطاقة، وborder-radius بيخلي الزوايا مدورة. كل تغيير صغير له أثر واضح في المعاينة."],
+      ["التعديل الموجّه — 20 د", "اختاروا لونًا رئيسيًا، وبعدها لون خلفية. ركزوا: هل لون الكتابة واضح فوق الخلفية؟ لو لأ، اختاروا بديل أحسن. التصميم الحلو مش ألوان كتير؛ التصميم الحلو اختيار مريح وواضح."],
+      ["إغلاق — 10 د", "لو عايز أغير الكلام أرجع لـ HTML، لو عايز أغير الشكل أرجع لـ CSS. دلوقتي حلوا الاختبار، وخدوا بالكم من الفرق بين color وbackground." ]
+    ]
+  },
+  5: {
+    whatToWrite: "هعرض Prompt آمنًا، ثم هكتب صفحة ملف شخصي خيالية كاملة وأشرح الناتج سطرًا سطرًا. لا أستخدم أي بيانات حقيقية أو صور شخصية للطلاب.",
+    studentEdits: "هتستخدموا اسمًا مستعارًا واهتمامًا خياليًا، وتختاروا نمط ألوان. هتراجعوا الناتج بدل ما تنسخوه بلا فهم.",
+    mistakes: ["كتابة بيانات شخصية في الطلب", "نسخ الناتج بلا قراءة", "الاعتقاد أن AI دائمًا صحيح", "نشر صورة أو رابط من غير مراجعة"],
+    questions: ["إيه عناصر الطلب الواضح؟", "ليه لازم نراجع الناتج؟", "إيه البيانات اللي ممنوع نحطها؟"],
+    activity: "قسّم الصف لفرق: فريق يصلح طلبًا مبهمًا، وفريق يكتشف معلومة شخصية غير آمنة، وفريق يختار أفضل طلب.",
+    practice: ["بدّل الاسم باسم مستعار.", "غيّر الاهتمام الخيالي.", "بدّل لون الهوية.", "انسخ Prompt جاهزًا وغيّر الهدف فقط.", "اقرأ ناتج AI وحدد أين العنوان وأين الزر قبل تعديل أي شيء."],
+    codeNotes: ["الـ Prompt هو طلب واضح وليس كودًا.", "نراجع HTML وCSS الناتجين قبل الاستخدام.", "المتغيرات النصية واللون في النموذج هي أجزاء التعديل الموجّه.", "لا نرسل بيانات شخصية إلى أي أداة."],
+    aiPrompts: [
+      "صمّم صفحة HTML وCSS عربية بسيطة لنادي قراءة خيالي. فيها عنوان، فقرة، وزر. استخدم أزرق هادئ واشرح كل جزء.",
+      "عدّل تصميم الصفحة التالية: غيّر اللون الرئيسي إلى أخضر، وخلي الخط أوضح. لا تغيّر النصوص. اشرح ما الذي ستعدله.",
+      "أضف قسم مميزات من ثلاث بطاقات إلى صفحة HTML موجودة، مع الحفاظ على نفس الألوان. اكتب تعليقات عربية تشرح الأجزاء.",
+      "اشرح لي هذا الكود كأنني طالب عمره 15 سنة: ما وظيفة h1 وp وbutton؟ لا تكتب كودًا جديدًا.",
+      "اقترح ثلاث مجموعات ألوان مناسبة لصفحة عن العلوم، مع لون خلفية ولون عنوان ولون زر.",
+      "رتّب كود HTML وCSS التالي فقط، ولا تضف وظائف أو روابط خارجية. اشرح سبب كل تعديل.",
+      "أنشئ نموذج صفحة هبوط خيالية لفعالية مدرسية، ولا تستخدم أي بيانات شخصية أو صور حقيقية.",
+      "راجع هذا الكود: هل فيه رابط غير واضح أو نص غير مناسب؟ اذكر نقاط المراجعة قبل النشر."
+    ],
+    talk: [
+      ["افتتاح — 7 د", "النهارده هنستخدم الذكاء الاصطناعي كمساعد تصميم، مش كبديل عن فهمنا. هو ممكن يقترح صفحة أو لون أو شرح، لكن إحنا مسؤولين نقرأ الناتج ونجربه. قاعدة الحصة: AI يقترح، وإحنا نراجع ونقرر."],
+      ["الطلب الجيد — 13 د", "الطلب الواضح فيه هدف الصفحة، ولمن موجّهة، والمحتوى المطلوب، وشكل أو ألوان. بدل ما أقول: اعمل موقع، هقول: اعمل صفحة عربية بسيطة لنادي قراءة خيالي فيها عنوان وفقرة وزر وألوان زرقاء واشرح الكود."],
+      ["الأمان — 10 د", "ممنوع نحط اسمًا كاملًا، رقم تلفون، عنوان، إيميل، كلمة سر، أو صورة شخصية. هنستخدم شخصية خيالية واسمًا مستعارًا. ولو AI قال حاجة مش مفهومة، نسأل: اشرح الجزء ده ببساطة."],
+      ["قراءة الناتج والتعديل — 20 د", "بصوا على الصفحة اللي قدامكم. AI ممكن يكون ساعد في شكل مشابه لها، لكن إحنا هنفهمها: ده h1، دي فقرة، وده زر، وده CSS للألوان. غيروا الاسم المستعار والاهتمام واللون من البطاقات، وبعدين قولوا: أي سطر كان مسؤولًا عن التغيير؟"],
+      ["إغلاق — 10 د", "قبل أي نشر عندنا ثلاث أسئلة: هل في بيانات شخصية؟ هل فهمت الكود؟ هل الروابط والصور مناسبة؟ حلوا الاختبار، وبعده اختاروا واحدًا من الـ Prompts الجاهزة وجربوا تحسّنوا صياغته." ]
+    ]
+  },
+  6: {
+    whatToWrite: "هكتب قسم منتجات فيه ثلاث بطاقات، ثم CSS فيه display: flex وflex-direction وgap وflex-wrap ومعه media query بسيطة للشاشة الصغيرة.",
+    studentEdits: "هتغيروا اسم المتجر والمنتجات، ثم تختاروا هل البطاقات في صف أو عمود.",
+    mistakes: ["الخلط بين row وcolumn", "توقع أن الصفحة لا تتغير عند تصغير الشاشة", "الاعتقاد أن gap يغير حجم الخط"],
+    questions: ["إيه معنى row؟", "إيه فايدة gap؟", "ليه بنصغّر المعاينة؟"],
+    activity: "مثلوا flexbox في الفصل: ثلاثة طلاب يقفون في صف ثم عمود، وبعدها طالب ينتقل لسطر جديد لتوضيح wrap.",
+    practice: ["غيّر اسم المتجر ومنتجين.", "بدّل الترتيب إلى عمود ثم صف.", "صغّر نافذة المعاينة ولاحظ البطاقات.", "غيّر قيمة gap مع المدرس.", "احذف بطاقة من الكود الجاهز ثم أعدها."],
+    codeNotes: ["display: flex يشغل نظام ترتيب مرن.", "flex-direction يحدد صفًا أو عمودًا.", "gap مسافة بين البطاقات.", "media query تعدل الشكل في شاشة أصغر."],
+    aiPrompts: [
+      "عندي ثلاث بطاقات HTML موجودة بالفعل. اشرح لي كيف يرتبها display: flex ببساطة، ولا تغيّر النصوص.",
+      "عدّل CSS الموجود فقط ليجعل البطاقات فوق بعضها في شاشة صغيرة، واشرح كل سطر جديد.",
+      "اقترح قيمتين آمنتين لـ gap بين البطاقات، وقل أيهما أريح في شاشة الهاتف ولماذا."
+    ],
+    talk: [
+      ["افتتاح — 5 د", "لما تفتحوا موقع على الموبايل، العناصر مش لازم تفضل جنب بعض زي الكمبيوتر. النهارده هنتعلم إزاي نرتب البطاقات بمرونة. الفكرة اسمها Flexbox، اعتبروها طريقة بتنظم كراسي في صف أو عمود."],
+      ["الصف والعمود — 12 د", "لما أكتب row، البطاقات تقف جنب بعض. لما أكتب column، تقف فوق بعض. أنا هكتب القاعدة، وإنتوا هتغيروا الاختيار الموجود وتشوفوا الفرق. ده تعديل قيمة، مش بناء كود جديد."],
+      ["المسافات والشاشة الصغيرة — 13 د", "gap معناها مساحة بين البطاقات. ولو الشاشة ضاقت، flex-wrap يسمح للبطاقة تروح في سطر جديد. وبالـ media query نقدر نقول للشاشة الصغيرة: رتبيها بشكل أوضح."],
+      ["التعديل الموجّه — 20 د", "بدّلوا اسم المتجر والمنتجات، وبعدها جرّبوا صف وعمود. صغروا مساحة المعاينة لو تقدروا. أي شكل أريح للمنتجات؟ وليه؟"],
+      ["إغلاق — 10 د", "افتكروا: row جنب بعض، column فوق بعض، gap مسافة. حلوا الاختبار وبعدين قولوا لزميلكم ليه التصميم المتجاوب مهم." ]
+    ]
+  },
+  7: {
+    whatToWrite: "هكتب واجهة فعالية خيالية فيها header وhero وزر ونموذج تجريبي، مع CSS للألوان والمسافات. النموذج لا يرسل بيانات لأي مكان.",
+    studentEdits: "هتغيروا اسم الحدث والموعد ونص الزر واللون، باستخدام حدث خيالي واسم مستعار فقط.",
+    mistakes: ["اختيار نص زر مبهم مثل اضغط هنا", "إدخال بيانات حقيقية في النموذج التجريبي", "استخدام لون ضعيف يجعل النص غير واضح"],
+    questions: ["إيه وظيفة شريط التنقل؟", "إزاي نكتب زرًا واضحًا؟", "ليه حقل الإدخال له label؟"],
+    activity: "اعرض ثلاثة نصوص أزرار: هنا، اضغط، سجّل اهتمامك. اطلب من الطلاب ترتيبها من الأقل للأوضح.",
+    practice: ["غيّر اسم الحدث والموعد.", "بدّل نص الزر بفعل واضح.", "اختَر لون واجهة مناسبًا.", "عدّل placeholder لاسم مستعار فقط.", "احذف النموذج تجريبيًا ثم أعده."],
+    codeNotes: ["header شريط أعلى الصفحة.", "section.hero هي مقدمة الفعالية.", "button يدعو الزائر لفعل واضح.", "label يشرح المطلوب في input؛ النموذج هنا غير متصل بإرسال بيانات."],
+    aiPrompts: [
+      "راجع نص زر في صفحة فعالية خيالية واقترح ثلاثة بدائل واضحة بدل «اضغط هنا».",
+      "غيّر ألوان CSS الموجودة في واجهة فعالية إلى أزرق هادئ، ولا تضف أي نموذج يرسل بيانات.",
+      "اشرح لي الفرق بين label وinput في هذا النموذج بعبارات مناسبة لطالب عمره 15 سنة."
+    ],
+    talk: [
+      ["افتتاح — 5 د", "النهارده هنركب واجهة شبه اللي بتشوفوها في مواقع الفعاليات: فوق شريط، تحته عنوان كبير، وبعده زر واضح. المهم مش إن الصفحة مليانة أجزاء؛ المهم إن الزائر يعرف يعمل إيه بسرعة."],
+      ["أجزاء الواجهة — 12 د", "الشريط اللي فوق اسمه header، وبيعرف الزائر هو فين. الجزء الكبير اللي فيه اسم الفعالية بنسميه المقدمة. الزر لازم يقول فعل واضح؛ بدل اضغط هنا، نكتب سجّل اهتمامك."],
+      ["النموذج الآمن — 13 د", "تحت عندنا نموذج للتدريب فقط. حقل input بياخد معلومة، وlabel بيشرح المطلوب. إحنا مش هنجمع بيانات حقيقية ومش هنرسل حاجة؛ هنستخدم لقبًا خياليًا عشان نتعلم التصميم بأمان."],
+      ["التعديل الموجّه — 20 د", "غيّروا اسم الحدث والموعد، وبعدها اختاروا لونًا واضحًا. جرّبوا نصين للزر: واحد مبهم وواحد واضح. بصوا للمعاينة وقولوا أي واحد يخلي الزائر فاهم الخطوة الجاية."],
+      ["إغلاق — 10 د", "كل جزء في الواجهة له وظيفة. العنوان يعرّف، الفقرة توضح، الزر يوجّه، والحقل يجمع معلومة في نموذج حقيقي. في نموذجنا مفيش إرسال. حلوا الاختبار." ]
+    ]
+  },
+  8: {
+    whatToWrite: "هكتب قالب صفحة هبوط خيالية كامل: header ومقدمة hero وثلاث بطاقات مميزات وfooter، ثم أوضح أين تُعدّل الاسم والشعار واللون.",
+    studentEdits: "هتختاروا فكرة خيالية، وتغيروا الاسم والجملة والميزة واللون في قالب المشروع الجاهز.",
+    mistakes: ["اختيار فكرة غير واضحة أو نص طويل جدًا", "تغيير ألوان كثيرة من غير تناسق", "عدم تجربة الصفحة في المعاينة قبل العرض", "عدم القدرة على شرح التعديل"],
+    questions: ["إيه العناصر الأساسية في صفحة الهبوط؟", "إيه معيار نجاح المشروع؟", "إيه اللي نراجعه قبل العرض؟"],
+    activity: "معرض مصغّر: كل طالب يعرض دقيقة واحدة ويقول: غيرت إيه؟ فين في الصفحة؟ وليه اخترت اللون ده؟",
+    practice: ["اختر اسم مشروع خيالي.", "اكتب جملة تعريفية قصيرة.", "غيّر ميزة واحدة على الأقل.", "اختَر لون هوية مناسبًا.", "جرّب الصفحة على مساحة صغيرة ثم قدّمها لزميل."],
+    codeNotes: ["header للتعريف والتنقل البسيط.", "hero يعرض الفكرة والدعوة للفعل.", "features بطاقات تشرح قيمة المشروع.", "footer نهاية الصفحة؛ CSS يربط الأجزاء بلون وهوية واحدة."],
+    aiPrompts: [
+      "راجع صفحة هبوط خيالية: هل العنوان والزر والمميزات واضحة؟ أعطني قائمة تحسينات ولا تعدّل الكود قبل أن تشرحها.",
+      "اقترح ثلاث جمل تعريفية قصيرة لنادي علوم خيالي، من دون أسماء أشخاص أو بيانات حقيقية.",
+      "اشرح هذا الكود سطرًا سطرًا لطالب مبتدئ، وركّز على الأجزاء التي يستطيع تغييرها فقط."
+    ],
+    talk: [
+      ["افتتاح — 5 د", "وصلنا للمشروع النهائي. إنتوا مش مطالبين تكتبوا موقع من صفحة بيضا. أنا مجهز قالب كامل، ودوركم تحولوه لفكرة تخصكم: نادي قراءة خيالي، معرض فن، كوكب علوم، أو أي فكرة آمنة."],
+      ["خريطة الصفحة — 10 د", "بصوا للخريطة: شريط فوق، مقدمة كبيرة، زر، بطاقات مميزات، ونهاية للصفحة. قبل ما تغيروا أي حاجة، حددوا كل جزء بيعمل إيه. ده بيساعدكم تغيروا بوعي بدل التجربة العشوائية."],
+      ["التخصيص — 25 د", "دلوقتي غيروا الاسم، الجملة التعريفية، ميزة واحدة، واللون. خلو النص قصير وواضح. بعد كل تعديل افتحوا المعاينة واسألوا: هل الفكرة مفهومة؟ هل اللون مريح؟ هل الزر واضح؟"],
+      ["العرض والمراجعة — 10 د", "كل واحد هياخد دقيقة يعرض فيها صفحته. مش هنسأل مين كتب كود أكتر؛ هنسأل: إنت غيرت إيه؟ ليه اخترت اللون ده؟ وأي جزء في الصفحة بقى أوضح؟"],
+      ["إغلاق — 10 د", "النجاح هنا إنك تفهم صفحة جاهزة وتعرف تخصصها وتشرح قرارك. حل الاختبار الختامي وراجع قائمة التسليم قبل ما تعتبر مشروعك خلص." ]
+    ]
+  }
+};
+
+lessons.forEach(lesson => Object.assign(lesson, lessonExtras[lesson.number]));
+
+/* تنويع ثابت للأسئلة: صح/خطأ، اختيار كود، توقع نتيجة، ومطابقة بسيطة. */
+const variedQuestions = {
+  1: [q("صح أم خطأ: النص الذي داخل body هو الذي يراه الزائر غالبًا.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر الكود الصحيح لعنوان رئيسي.", ["<h1>أهلاً</h1>", "<p>أهلاً</p>", "<img>أهلاً</img>", "<a>أهلاً</a>"], 0, "اختيار الكود الصحيح"), q("لو استبدلنا الكلام داخل p بكلمة «مغامرة»، ما النتيجة؟", ["تظهر كلمة مغامرة كفقرة", "تتغير خلفية الصفحة", "يختفي العنوان", "تظهر صورة"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["h1 ← عنوان كبير", "p ← صورة", "body ← لون", "title ← زر"], 0, "مطابقة بسيطة")],
+  2: [q("صح أم خطأ: href يحدد مكان انتقال الرابط.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر كود الصورة الصحيح.", ["<img src=\"photo.jpg\" alt=\"كتاب\">", "<a src=\"photo.jpg\">", "<p href=\"photo.jpg\">", "<h1 alt=\"كتاب\">"], 0, "اختيار الكود الصحيح"), q("لو بدّلنا قيمة src، ما النتيجة؟", ["تتبدل الصورة", "يتبدل عنوان الصفحة", "يتغير لون الزر", "يتحول الرابط لجدول"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["alt ← وصف الصورة", "href ← لون الخلفية", "img ← فقرة", "a ← جدول"], 0, "مطابقة بسيطة")],
+  3: [q("صح أم خطأ: li يمثل عنصرًا واحدًا داخل القائمة.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر كود صف جدول صحيح.", ["<tr><td>4 مساءً</td><td>زيارة</td></tr>", "<ul><td>زيارة</td></ul>", "<p><tr>زيارة</tr></p>", "<img><td>زيارة</td>"], 0, "اختيار الكود الصحيح"), q("لو حذفنا li واحدًا، ما النتيجة؟", ["يختفي عنصر واحد من القائمة", "يختفي الجدول كله", "يتغير اللون", "تظهر صورة"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["tr ← صف", "td ← رابط", "ul ← صورة", "th ← خلفية"], 0, "مطابقة بسيطة")],
+  4: [q("صح أم خطأ: CSS يغيّر شكل العناصر أكثر من محتواها.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر قاعدة CSS الصحيحة للون عنوان.", ["h1 { color: blue; }", "h1 = blue", "<h1> blue </h1>", "color(h1, blue)"], 0, "اختيار الكود الصحيح"), q("لو بدّلنا background فقط، ما النتيجة؟", ["يتغير لون الخلفية", "يتغير نص العنوان", "يتغير الرابط", "تظهر قائمة"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["padding ← مساحة داخلية", "color ← صورة", "href ← لون", "img ← خط"], 0, "مطابقة بسيطة")],
+  5: [q("صح أم خطأ: من الآمن وضع كلمة المرور داخل Prompt للذكاء الاصطناعي.", ["صح", "خطأ"], 1, "صح أو خطأ"), q("اختر طلبًا آمنًا وواضحًا.", ["صمّم صفحة خيالية لنادي قراءة بألوان زرقاء واشرح الكود", "اعمل موقع وخد رقم تليفوني", "انشر صورتي ومكاني", "اكتب أي حاجة من غير شرح"], 0, "اختيار الكود الصحيح"), q("لو طلبنا من AI شرح h1، ما النتيجة المتوقعة؟", ["يوضح وظيفة العنوان لنراجعها", "يتغير الإنترنت", "يحذف الصفحة", "يضيف بيانات خاصة"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["Prompt ← طلب واضح للأداة", "AI ← بديل عن المراجعة", "كلمة مرور ← معلومة آمنة للمشاركة", "نشر ← قبل المراجعة"], 0, "مطابقة بسيطة")],
+  6: [q("صح أم خطأ: row يرتب العناصر بجوار بعضها.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر قاعدة Flexbox صحيحة.", [".items { display: flex; gap: 10px; }", "<flex>items</flex>", "items = row", "href { flex: yes; }"], 0, "اختيار الكود الصحيح"), q("لو غيّرنا flex-direction إلى column، ما النتيجة؟", ["تصير البطاقات فوق بعضها", "تختفي الصور", "يتغير العنوان", "يتحول الجدول لرابط"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["gap ← مسافة بين العناصر", "wrap ← لون النص", "row ← صورة", "flex ← فقرة"], 0, "مطابقة بسيطة")],
+  7: [q("صح أم خطأ: النموذج في هذه الحصة يرسل بيانات حقيقية.", ["صح", "خطأ"], 1, "صح أو خطأ"), q("اختر زرًا أوضح للزائر.", ["سجّل اهتمامك", "هنا", "زر", "اضغط"], 0, "اختيار الكود الصحيح"), q("لو أضفنا label فوق input، ما النتيجة؟", ["يعرف المستخدم المطلوب في الحقل", "يتغير لون الصفحة", "يظهر جدول", "يحذف الزر"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["header ← شريط أعلى الصفحة", "input ← صورة", "button ← عنوان مخفي", "label ← رابط خارجي"], 0, "مطابقة بسيطة")],
+  8: [q("صح أم خطأ: من شروط نجاح المشروع أن يشرح الطالب ما عدّله.", ["صح", "خطأ"], 0, "صح أو خطأ"), q("اختر هيكلًا مناسبًا لمقدمة صفحة هبوط.", ["<section><h1>اسم المشروع</h1><p>وصف</p><button>ابدأ</button></section>", "<table><tr>مشروع</tr></table>", "<img>ابدأ</img>", "<a>لون</a>"], 0, "اختيار الكود الصحيح"), q("لو جعلنا نص الزر «ابدأ الاستكشاف»، ما النتيجة؟", ["دعوة واضحة لفعل", "تغيير لون الخلفية", "إخفاء العنوان", "إضافة جدول"], 0, "اختر النتيجة"), q("اختر المطابقة الصحيحة.", ["footer ← نهاية الصفحة", "hero ← كلمة مرور", "features ← صورة واحدة", "h1 ← رابط"], 0, "مطابقة بسيطة")]
+};
+lessons.forEach(lesson => {
+  const last = variedQuestions[lesson.number];
+  lesson.quiz.splice(11, 4, ...last);
+});
+
+function nav() {
+  return `<header class="topbar"><a class="brand" href="index.html">مصمم مواقع صغير</a><nav><a href="teacher-guide.html">دليل المدرّس</a>${lessons.map(l => `<a href="lesson-${l.number}.html">الحصة ${l.number}</a>`).join("")}<a href="final-project.html">المشروع النهائي</a></nav></header>`;
+}
+
+function renderLesson(lesson) {
+  const root = document.getElementById("lesson-app");
+  document.title = `الحصة ${lesson.number} | مصمم مواقع صغير`;
+  root.innerHTML = `${nav()}
+    <section class="lesson-hero"><div class="container"><div class="eyebrow" style="color:#d8d6ff">الحصة ${lesson.number} من 8</div><h1>${lesson.title}</h1><p>${lesson.subtitle}</p><div class="lesson-meta"><span>⏱ 60 دقيقة</span><span>${lesson.focus}</span><span>✋ تعديل موجّه فقط</span></div></div></section>
+    <main>
+      <section class="section"><div class="container two-col"><article class="card"><h2>بنهاية الحصة يستطيع الطالب:</h2><ul class="check-list">${lesson.objectives.map(x => `<li>${x}</li>`).join("")}</ul></article><article class="card"><h2>خطة الـ 60 دقيقة</h2><ol class="agenda">${lesson.agenda.map(x => `<li>${x}</li>`).join("")}</ol></article></div></section>
+      <section class="section alt"><div class="container"><h2 class="section-title">ملاحظات للمدرّس</h2><div class="rule-grid">${lesson.teacher.map((x, i) => `<article class="rule"><b>${i + 1}. </b>${x}</article>`).join("")}</div></div></section>
+      <section class="section"><div class="container"><h2>سكريبت الشرح الجاهز — بصيغة كلامك للطلاب</h2><p class="muted">اقرأه كما هو أو استخدمه كدليل أثناء العرض.</p><div class="talk-list">${lesson.talk.map(item => `<article class="talk-card"><span class="tag">${item[0]}</span><p>${item[1]}</p></article>`).join("")}</div></div></section>
+      ${lesson.aiRules ? `<section class="section"><div class="container"><h2>قواعد استخدام الذكاء الاصطناعي</h2><div class="notice success"><ul class="check-list">${lesson.aiRules.map(x => `<li>${x}</li>`).join("")}</ul></div><h3 style="margin-top:18px">نموذج طلب جاهز للعرض على الطلاب</h3><div class="code-shell"><div class="code-top"><span>طلب آمن وواضح</span><button class="copy-btn" data-copy-prompt>نسخ الطلب</button></div><pre>${htmlSafe(lesson.prompt)}</pre></div></div></section>` : ""}
+      ${lesson.aiPrompts ? `<section class="section alt"><div class="container"><h2>ممارسة الذكاء الاصطناعي — Prompts جاهزة</h2><p class="muted">من الحصة الخامسة وما بعدها: انسخ طلبًا، غيّر هدفه فقط، ثم راجع النتيجة. لا تدخل بيانات شخصية.</p><div class="prompt-grid">${lesson.aiPrompts.map((x, i) => `<div><b>Prompt ${i + 1}:</b> ${x}</div>`).join("")}</div></div></section>` : ""}
+      <section class="section"><div class="container"><h2>كود المدرّس الجاهز</h2><p class="muted">اعرضه واشرحه. لا يُطلب من الطالب كتابة كود؛ التعديل يتم من البطاقات أسفل الكود.</p><div class="code-shell"><div class="code-top"><span><span class="dots">● ● ●</span> &nbsp; HTML + CSS</span><button class="copy-btn" data-copy-code>نسخ الكود</button></div><pre data-code></pre></div><div class="action-row"><a class="primary-btn" href="code-${lesson.number}.html">فتح صفحة شرح الكود</a><a class="reset-btn text-btn" href="quiz-${lesson.number}.html">فتح اختبار الحصة المستقل</a></div></div></section>
+      <section class="section alt"><div class="container"><h2>معمل التعديل — بلا كتابة كود</h2><div class="notice">غيّر الكلمات أو الاختيارات في البطاقات فقط. ستتحدث المعاينة والكود تلقائيًا، ثم اسأل الطالب: <b>ماذا تغير؟ ولماذا؟</b></div><div class="editor-area" style="margin-top:20px"><div class="controls" data-controls></div><div class="preview-wrap"><p class="preview-label">المعاينة الحية للصفحة</p><iframe title="معاينة الحصة" sandbox="allow-scripts"></iframe><button class="reset-btn" style="margin-top:10px" data-reset>إعادة القيم الأصلية</button></div></div></div></section>
+      <section class="section"><div class="container"><h2>تمارين التعديل في نهاية الحصة</h2><div class="notice success"><p>كل تمرين هنا يعتمد على تعديل جزء موجود بالفعل في الكود؛ لا نضيف مشروعًا من الصفر.</p><ol class="agenda">${lesson.practice.map(x => `<li>${x}</li>`).join("")}</ol></div><div class="action-row"><a class="primary-btn" href="quiz-${lesson.number}.html">ابدأ اختبار الحصة: 15 سؤالًا</a><a class="reset-btn text-btn" href="code-${lesson.number}.html">ارجع لشرح الكود</a></div></div></section>
+    </main><footer class="footer"><div class="container">مصمم مواقع صغير — مستوى HTML وCSS الأول | الحصة ${lesson.number}</div></footer>`;
+
+  const values = Object.fromEntries(lesson.controls.map(c => [c.key, c.value]));
+  const controls = root.querySelector("[data-controls]");
+  controls.innerHTML = lesson.controls.map(c => {
+    const input = c.type === "select"
+      ? `<select data-key="${c.key}">${c.options.map(o => `<option value="${htmlSafe(o[1])}" ${o[1] === c.value ? "selected" : ""}>${o[0]}</option>`).join("")}</select>`
+      : `<input data-key="${c.key}" value="${htmlSafe(c.value)}" maxlength="90">`;
+    return `<div class="control"><label>${c.label}</label><small>${c.hint}</small>${input}</div>`;
+  }).join("");
+
+  const update = () => {
+    const code = lesson.build(values);
+    root.querySelector("[data-code]").textContent = code;
+    root.querySelector("iframe").srcdoc = code;
+  };
+  controls.addEventListener("input", e => { if (e.target.dataset.key) { values[e.target.dataset.key] = e.target.value; update(); } });
+  controls.addEventListener("change", e => { if (e.target.dataset.key) { values[e.target.dataset.key] = e.target.value; update(); } });
+  root.querySelector("[data-reset]").addEventListener("click", () => { lesson.controls.forEach(c => values[c.key] = c.value); controls.querySelectorAll("[data-key]").forEach(el => el.value = values[el.dataset.key]); update(); });
+  root.querySelector("[data-copy-code]").addEventListener("click", e => copyText(lesson.build(values), e.currentTarget));
+  const promptButton = root.querySelector("[data-copy-prompt]");
+  if (promptButton) promptButton.addEventListener("click", e => copyText(lesson.prompt, e.currentTarget));
+  update();
+}
+
+function copyText(value, button) {
+  navigator.clipboard.writeText(value).then(() => {
+    const original = button.textContent;
+    button.textContent = "تم النسخ ✓";
+    setTimeout(() => button.textContent = original, 1400);
+  }).catch(() => { button.textContent = "انسخ يدويًا"; });
+}
+
+function renderQuiz(root, items, number) {
+  let current = 0;
+  const answers = Array(items.length).fill(null);
+  const draw = () => {
+    const item = items[current];
+    root.innerHTML = `<div class="quiz-header"><div><span class="tag">اختبار الحصة ${number}</span><h2 style="margin:8px 0 0">سؤال ${current + 1} من ${items.length}</h2></div><span class="tag soft-tag">${item.kind || "اختيار من متعدد"}</span></div><div class="progress"><div style="width:${((current + 1) / items.length) * 100}%"></div></div><div class="question active"><h3>${item.text}</h3><div class="answers">${item.answers.map((a, i) => `<button class="answer ${answers[current] === i ? "selected" : ""}" data-answer="${i}">${String.fromCharCode(65 + i)}. ${a}</button>`).join("")}</div></div><div class="quiz-nav"><button class="reset-btn" data-prev ${current === 0 ? "disabled" : ""}>السابق</button><span class="muted">${answers.filter(x => x !== null).length}/${items.length} مجاب</span><button class="primary-btn" data-next>${current === items.length - 1 ? "إنهاء الاختبار" : "التالي"}</button></div>`;
+    root.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("click", () => { answers[current] = Number(btn.dataset.answer); draw(); }));
+    root.querySelector("[data-prev]").addEventListener("click", () => { if (current) { current--; draw(); } });
+    root.querySelector("[data-next]").addEventListener("click", () => { if (current < items.length - 1) { current++; draw(); } else result(); });
+  };
+  const result = () => {
+    const score = items.reduce((sum, item, i) => sum + (answers[i] === item.correct ? 1 : 0), 0);
+    const note = score >= 13 ? "ممتاز جدًا! فهمك واضح وجاهز للخطوة التالية." : score >= 10 ? "شغل كويس جدًا. راجع الأسئلة اللي أخطأت فيها قبل ما تكمل." : "ابدأ بمراجعة المعاينة وشرح الكود، ثم جرّب مرة أخرى.";
+    const review = items.map((item, i) => `<li class="${answers[i] === item.correct ? "is-right" : "is-wrong"}"><b>${i + 1}. ${item.text}</b><br><span>إجابتك: ${answers[i] === null ? "لم تُجب" : item.answers[answers[i]]}</span><br><span>الإجابة الصحيحة: ${item.answers[item.correct]}</span></li>`).join("");
+    root.innerHTML = `<div class="quiz-result show"><span class="tag">نتيجة اختبار الحصة ${number}</span><strong>${score} / ${items.length}</strong><h2>${note}</h2><p class="certificate-note">التقييم يقيس الفهم والقدرة على التعديل، وليس سرعة كتابة الكود.</p><button class="primary-btn" data-retry>إعادة الاختبار</button></div><details class="review-box"><summary>عرض الإجابات الصحيحة والمراجعة</summary><ol>${review}</ol></details>`;
+    root.querySelector("[data-retry]").addEventListener("click", () => { current = 0; answers.fill(null); draw(); });
+  };
+  draw();
+}
+
+function renderCodePage(lesson) {
+  const root = document.getElementById("code-app");
+  const values = Object.fromEntries(lesson.controls.map(c => [c.key, c.value]));
+  const code = lesson.build(values);
+  document.title = `كود الحصة ${lesson.number} | مصمم مواقع صغير`;
+  root.innerHTML = `${nav()}
+    <section class="lesson-hero"><div class="container"><div class="eyebrow" style="color:#d8d6ff">ملف المدرّس — الحصة ${lesson.number}</div><h1>كود: ${lesson.title}</h1><p>نسخة مرتبة ومعلّق عليها للشرح على شاشة العرض.</p><div class="lesson-meta"><span>HTML + CSS</span><span>✋ الكود للمدرّس</span></div></div></section>
+    <main>
+      <section class="section"><div class="container two-col"><article class="card"><h2>هتكتب إيه قدام الطلاب؟</h2><p>${lesson.whatToWrite}</p></article><article class="card"><h2>هم هيعدّلوا إيه؟</h2><p>${lesson.studentEdits}</p></article></div></section>
+      <section class="section alt"><div class="container"><h2>الكود الكامل المعلّق عليه</h2><p class="muted">انسخه لو هتفتحه في محرّر الكود. التعليقات داخله هدفها تساعدك تشرح، وليس مطلوبًا من الطلاب كتابتها.</p><div class="code-shell"><div class="code-top"><span><span class="dots">● ● ●</span> &nbsp; lesson-${lesson.number}.html</span><button class="copy-btn" data-copy-code>نسخ الكود</button></div><pre data-code></pre></div></div></section>
+      <section class="section"><div class="container two-col"><article class="card"><h2>شرح أجزاء الكود</h2><ul class="check-list">${lesson.codeNotes.map(x => `<li>${x}</li>`).join("")}</ul></article><article class="card"><h2>معاينة النسخة الأصلية</h2><div class="preview-wrap"><iframe title="معاينة كود الحصة" sandbox="allow-scripts" data-code-preview></iframe></div></article></div></section>
+      <section class="section alt"><div class="container"><h2>نقاط التعديل التي تعطيها للطلاب</h2><ol class="agenda">${lesson.practice.map(x => `<li>${x}</li>`).join("")}</ol><div class="action-row"><a class="primary-btn" href="lesson-${lesson.number}.html">ارجع لصفحة شرح الحصة</a><a class="reset-btn text-btn" href="quiz-${lesson.number}.html">افتح اختبار الحصة</a></div></div></section>
+    </main><footer class="footer"><div class="container">ملف الكود — مصمم مواقع صغير</div></footer>`;
+  root.querySelector("[data-code]").textContent = code;
+  root.querySelector("[data-code-preview]").srcdoc = code;
+  root.querySelector("[data-copy-code]").addEventListener("click", e => copyText(code, e.currentTarget));
+}
+
+function renderQuizPage(lesson) {
+  const root = document.getElementById("quiz-app");
+  document.title = `اختبار الحصة ${lesson.number} | مصمم مواقع صغير`;
+  root.innerHTML = `${nav()}
+    <section class="lesson-hero"><div class="container"><div class="eyebrow" style="color:#d8d6ff">اختبار مستقل — الحصة ${lesson.number}</div><h1>${lesson.title}</h1><p>15 سؤالًا بدون كتابة أكواد: اختيار، صح/خطأ، كود صحيح، نتيجة، ومطابقة.</p><div class="lesson-meta"><span>⏱ من 8 إلى 12 دقيقة</span><span>درجة الانتقال المقترحة: 12 / 15</span></div></div></section>
+    <main><section class="section"><div class="container"><div class="notice">اقرأ السؤال بهدوء، واختر إجابة واحدة. بعد الإنهاء هتشوف درجتك، تقييمًا بسيطًا، وكل الإجابات الصحيحة عشان تراجع.</div><div class="card" data-quiz style="margin-top:20px"></div><div class="action-row"><a class="reset-btn text-btn" href="lesson-${lesson.number}.html">العودة لشرح الحصة</a><a class="reset-btn text-btn" href="code-${lesson.number}.html">مراجعة الكود</a></div></div></section></main>
+    <footer class="footer"><div class="container">اختبار تفاعلي — مصمم مواقع صغير</div></footer>`;
+  renderQuiz(root.querySelector("[data-quiz]"), lesson.quiz, lesson.number);
+}
+
+function renderTeacherGuide() {
+  const root = document.getElementById("teacher-app");
+  document.title = "دليل المدرّس | مصمم مواقع صغير";
+  root.innerHTML = `${nav()}
+    <section class="lesson-hero"><div class="container"><div class="eyebrow" style="color:#d8d6ff">قسم المدرّس</div><h1>خطة تدريس الكورس كاملة</h1><p>مرجعك قبل الحصة وأثناء العرض: الأهداف، الوقت، ما ستكتبه، التعديلات، الأسئلة، والأنشطة.</p><div class="lesson-meta"><span>8 حصص × 60 دقيقة</span><span>الفئة: 14–18 سنة</span><span>بدون كتابة كود من الصفر</span></div></div></section>
+    <main>
+      <section class="section"><div class="container two-col"><article class="card"><h2>قاعدة التدريس الأساسية</h2><p>أنت تكتب الصفحة كاملة وتشرحها في أجزاء صغيرة. الطالب لا يبدأ من ملف فارغ؛ هو يعدّل قيمة أو نصًا أو عنصرًا جاهزًا، ثم يفسّر النتيجة التي رآها.</p></article><article class="card"><h2>روتين الساعة المقترح</h2><ol class="agenda"><li>5 دقائق: عرض النتيجة وسؤال افتتاحي.</li><li>25 دقيقة: كتابة وشرح الكود في أجزاء قصيرة.</li><li>20 دقيقة: تعديل موجّه وتجريب.</li><li>10 دقائق: اختبار ومراجعة سريعة.</li></ol></article></div></section>
+      <section class="section alt"><div class="container"><h2>خريطة المنهج</h2><div class="timeline">${lessons.map(l => `<a href="#guide-${l.number}"><b>${l.number}</b><span>${l.title}</span></a>`).join("")}</div></div></section>
+      <section class="section"><div class="container"><h2>تفاصيل كل حصة</h2><div class="teacher-guide-list">${lessons.map(l => `<article class="guide-card" id="guide-${l.number}"><div class="guide-title"><span class="lesson-num">${l.number}</span><div><span class="tag">${l.focus}</span><h2>${l.title}</h2></div><a class="primary-btn" href="lesson-${l.number}.html">افتح الحصة</a></div><div class="guide-grid"><section><h3>الأهداف</h3><ul class="check-list">${l.objectives.map(x => `<li>${x}</li>`).join("")}</ul><h3>تقسيم الـ 60 دقيقة</h3><ol class="agenda">${l.agenda.map(x => `<li>${x}</li>`).join("")}</ol></section><section><h3>ما ستشرحه وتكتبه</h3><p><b>الشرح:</b> ${l.teacher[0]}</p><p><b>أمام الطلاب:</b> ${l.whatToWrite}</p><p><b>سيعدّلون:</b> ${l.studentEdits}</p><h3>نشاط الفصل</h3><p>${l.activity}</p></section><section><h3>أسئلة أثناء الشرح</h3><ul class="check-list">${l.questions.map(x => `<li>${x}</li>`).join("")}</ul><h3>أخطاء متوقعة</h3><ul class="warning-list">${l.mistakes.map(x => `<li>${x}</li>`).join("")}</ul><h3>ملاحظة للمدرّس</h3><p>${l.teacher[1]}</p></section></div>${l.aiPrompts ? `<div class="prompt-grid"><h3>Prompts جاهزة للحصة الخامسة</h3>${l.aiPrompts.map((x,i) => `<div><b>Prompt ${i + 1}:</b> ${x}</div>`).join("")}</div>` : ""}<div class="action-row"><a class="reset-btn text-btn" href="code-${l.number}.html">ملف الكود</a><a class="reset-btn text-btn" href="quiz-${l.number}.html">اختبار الحصة</a></div></article>`).join("")}</div></div></section>
+    </main><footer class="footer"><div class="container">دليل المدرّس — مصمم مواقع صغير</div></footer>`;
+}
+
+function renderFinalProject() {
+  const root = document.getElementById("project-app");
+  const lesson = lessons[7];
+  document.title = "المشروع النهائي | مصمم مواقع صغير";
+  root.innerHTML = `${nav()}
+    <section class="lesson-hero"><div class="container"><div class="eyebrow" style="color:#d8d6ff">نهاية الكورس</div><h1>المشروع النهائي: صفحة هبوط خيالية</h1><p>قالب كامل جاهز؛ الطالب يخصّصه ويفهمه ويعرض اختياراته — من غير كتابة كود من الصفر.</p><div class="lesson-meta"><span>HTML + CSS</span><span>عرض لمدة دقيقة لكل طالب</span><span>فكرة خيالية وآمنة</span></div></div></section>
+    <main><section class="section"><div class="container two-col"><article class="card"><h2>المطلوب من الطالب</h2><ul class="check-list"><li>اختيار فكرة خيالية: نادٍ، معرض، فعالية أو كوكب علوم.</li><li>تغيير الاسم والجملة التعريفية واللون وميزة واحدة.</li><li>تجربة المعاينة قبل العرض.</li><li>شرح تعديلين قام بهما وسبب اختياره.</li></ul></article><article class="card"><h2>ممنوع في المشروع</h2><ul class="warning-list"><li>أي بيانات شخصية أو صور حقيقية للطلاب.</li><li>نسخ كود لا يفهمه الطالب.</li><li>روابط أو نماذج تجمع بيانات حقيقية.</li><li>التقييم على سرعة كتابة كود جديد.</li></ul></article></div></section>
+      <section class="section alt"><div class="container"><h2>خطوات التنفيذ</h2><div class="grid cards"><article class="card"><h3>1. اختر الفكرة</h3><p>حدّد اسمًا مختصرًا وفكرة واضحة.</p></article><article class="card"><h3>2. عدّل القالب</h3><p>غيّر القيم الموجودة فقط في معمل الحصة الثامنة.</p></article><article class="card"><h3>3. راجع الشكل</h3><p>هل العنوان واضح؟ هل اللون مريح؟ هل الزر مفهوم؟</p></article><article class="card"><h3>4. اعرض وفسّر</h3><p>قل ماذا غيّرت، أين، ولماذا.</p></article></div></div></section>
+      <section class="section"><div class="container"><h2>سلم تقييم بسيط من 20</h2><div class="rubric"><div><b>5</b><span>فكرة واسم واضحان</span></div><div><b>5</b><span>نصوص مناسبة ومختصرة</span></div><div><b>5</b><span>ألوان متناسقة ومعاينة سليمة</span></div><div><b>5</b><span>شرح الطالب للتعديلات</span></div></div><div class="notice success" style="margin-top:18px"><b>قائمة التسليم:</b> الاسم خيالي ✓ النص واضح ✓ لون واحد رئيسي ✓ ميزة واحدة معدّلة ✓ تم اختبار المعاينة ✓ يستطيع الطالب شرح تعديلين.</div><div class="action-row"><a class="primary-btn" href="lesson-8.html">افتح معمل المشروع</a><a class="reset-btn text-btn" href="code-8.html">افتح كود المشروع</a><a class="reset-btn text-btn" href="quiz-8.html">الاختبار الختامي</a></div></div></section>
+    </main><footer class="footer"><div class="container">المشروع النهائي — مصمم مواقع صغير</div></footer>`;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const lessonId = Number(document.body.dataset.lesson);
+  const codeId = Number(document.body.dataset.code);
+  const quizId = Number(document.body.dataset.quiz);
+  if (lessonId) renderLesson(lessons.find(l => l.number === lessonId));
+  if (codeId) renderCodePage(lessons.find(l => l.number === codeId));
+  if (quizId) renderQuizPage(lessons.find(l => l.number === quizId));
+  if (document.getElementById("teacher-app")) renderTeacherGuide();
+  if (document.getElementById("project-app")) renderFinalProject();
+});
+
+</script>
+</head>
+<body data-quiz="8"><div id="quiz-app"></div></body>
+</html>
